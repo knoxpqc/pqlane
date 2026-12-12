@@ -1,0 +1,26 @@
+title: PQLane explorer
+nav: explorer
+script: /js/explorer.js
+---
+<section class="hero">
+  <div class="wrap">
+    <h1>Explorer</h1>
+    <p class="lede measure">Look up a UserOperation hash, a transaction hash or an account address on the PQLane devnet.</p>
+    <form class="search" id="search" role="search">
+      <label class="visually-hidden" for="q">Hash or address</label>
+      <input id="q" name="q" autocomplete="off" spellcheck="false" placeholder="0x… operation hash, transaction hash or address">
+      <button class="btn" type="submit">Look up</button>
+    </form>
+  </div>
+</section>
+<section aria-live="polite">
+  <div class="wrap" id="result">
+    <h2>Latest operations</h2>
+    <div class="panel table-scroll">
+      <table>
+        <thead><tr><th>Operation</th><th>Account</th><th>Scheme</th><th class="num">Gas</th><th class="num">Block</th></tr></thead>
+        <tbody id="latest"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>

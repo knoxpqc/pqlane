@@ -1,0 +1,83 @@
+title: PQLane docs
+nav: docs
+script: /js/docs.js
+---
+<section class="hero">
+  <div class="wrap">
+    <h1>Docs</h1>
+    <p class="lede measure">Everything you need to point your own wallet or tooling at PQLane.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap doc">
+    <div class="measure">
+      <h2 id="network">Network</h2>
+    </div>
+    <div class="panel table-scroll">
+      <table>
+        <tbody>
+          <tr><th scope="row">Chain ID</th><td id="d-chain">…</td></tr>
+          <tr><th scope="row">Currency</th><td>tBNB (devnet only, no value)</td></tr>
+          <tr><th scope="row">RPC</th><td><code><span class="lane-origin"></span>/rpc</code></td></tr>
+          <tr><th scope="row">Bundler</th><td><code><span class="lane-origin"></span>/bundler</code></td></tr>
+          <tr><th scope="row">Paymaster</th><td><code><span class="lane-origin"></span>/paymaster</code></td></tr>
+          <tr><th scope="row">Faucet</th><td><code><span class="lane-origin"></span>/faucet</code></td></tr>
+          <tr><th scope="row">Config as JSON</th><td><code><span class="lane-origin"></span>/api/config</code></td></tr>
+          <tr><th scope="row">Node</th><td>bnb-chain/bsc PR #3917 at <code>24f83b2</code>, plus an <code>--override.ptolemypq</code> flag to schedule the fork</td></tr>
+          <tr><th scope="row">Block time</th><td>About 3 seconds, one validator</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="contracts">Contracts</h2>
+    <div class="panel table-scroll">
+      <table>
+        <tbody>
+          <tr><th scope="row">EntryPoint v0.8</th><td class="hex" id="d-ep">…</td></tr>
+          <tr><th scope="row">PQAccountFactory</th><td class="hex" id="d-factory">…</td></tr>
+          <tr><th scope="row">PQLane paymaster</th><td class="hex" id="d-pm">…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="measure muted">EntryPoint is the official v0.8 build at its usual address. The account and factory are BNB Chain's demo contracts, unchanged. The paymaster is PQLane's own.</p>
+
+    <div class="measure">
+      <h2 id="precompiles">Precompiles</h2>
+      <p>Both return a 32-byte word: 1 when the signature is valid, 0 otherwise, including for any input of the wrong length. They never revert.</p>
+    </div>
+    <div class="panel table-scroll">
+      <table>
+        <thead><tr><th>Address</th><th>Scheme</th><th>Input, in order</th><th class="num">Total</th><th class="num">Gas</th></tr></thead>
+        <tbody>
+          <tr><td><code>0x71</code></td><td>ML-DSA-44</td><td>public key (1,312), message (32), signature (2,420)</td><td class="num">3,764 bytes</td><td class="num">10,000</td></tr>
+          <tr><td><code>0x72</code></td><td>SLH-DSA-SHA2-128s</td><td>public key (32), message (32), signature (7,856)</td><td class="num">7,920 bytes</td><td class="num">60,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="measure">
+      <p>The BEP-736 draft lists <code>0x101</code> and <code>0x102</code> for these precompiles, while PR #3917 uses <code>0x71</code> and <code>0x72</code>. Read the addresses from <code>/api/config</code> instead of hard-coding them.</p>
+
+      <h2 id="sponsorship">Sponsored operations</h2>
+      <p>Call <code>pm_sponsorUserOperation(userOp, entryPoint)</code> on the paymaster before signing. Send the op with a dummy signature that contains your real public key followed by zero bytes, so gas estimation runs the precompile. The response fills in the gas limits and the paymaster fields; then sign the EntryPoint <code>userOpHash</code> with your PQ key and send it to the bundler.</p>
+      <ul>
+        <li>Only <code>PQAccount.execute(recipient, amount)</code> calls are sponsored, and only accounts made by the PQLane factory.</li>
+        <li>Each account gets <span id="d-quota">5</span> sponsored operations per day (UTC); each network gets 30.</li>
+        <li>A sponsorship is valid for 5 minutes.</li>
+        <li>The public bundler only accepts operations that use the PQLane paymaster.</li>
+      </ul>
+      <p>The <a href="/try">Try it page</a> and the command-line client do all of this for you. The client is a small ES module: <a href="/cli/pqlane-0.1.0.tgz">pqlane-0.1.0.tgz</a>.</p>
+
+      <h2 id="faucet">Faucet</h2>
+      <p>Get a challenge from <code>GET /faucet/challenge</code>, find a nonce such that <code>sha256("challenge:nonce")</code> starts with the requested number of zero bits, then <code>POST /faucet</code> with <code>{"address", "challenge", "nonce"}</code>. Each address can receive <span id="d-faucet">0.05</span> tBNB once per 24 hours, and each network 3 times.</p>
+
+      <h2 id="rpc">Public RPC limits</h2>
+      <p>The public RPC serves reads, <code>eth_call</code> and <code>eth_estimateGas</code>. It doesn't accept raw transactions; send UserOperations to the bundler instead. <code>eth_getLogs</code> covers at most 5,000 blocks per call. Requests are rate-limited per network.</p>
+
+      <h2 id="resets">Resets and changes</h2>
+      <p>This is a devnet. It may reset without notice, which wipes balances and accounts; contract addresses are re-published here and in <code>/api/config</code> after a reset. PR #3917 is a draft, so addresses, gas and input formats may change; the board re-checks them every 15 minutes.</p>
+
+      <h2 id="safety">Safety</h2>
+      <p>PQLane account addresses look exactly like mainnet addresses, and CREATE2 makes them predictable. Never send mainnet BNB or tokens to them. Nothing here has been audited.</p>
+    </div>
+  </div>
+</section>

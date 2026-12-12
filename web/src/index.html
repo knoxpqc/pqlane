@@ -1,0 +1,71 @@
+title: PQLane: post-quantum transactions on a BSC devnet
+nav: home
+script: /js/home.js
+---
+<section class="hero hero-field">
+  <div class="wrap">
+    <div class="hero-head">
+      <h1>Send a <span class="nowrap">post-quantum</span> transaction on BNB Smart Chain</h1>
+      <div>
+        <p class="lede">PQLane is a public devnet with BSC's ML-DSA-44 and SLH-DSA signature precompiles switched on, a bundler that accepts their large operations, and a paymaster that pays the gas. There's no node to run and nothing to install.</p>
+        <div class="actions">
+          <a class="btn" href="/try">Try it in your browser</a>
+          <a class="btn secondary" href="/docs">Read the docs</a>
+        </div>
+      </div>
+    </div>
+    <figure class="sigfield">
+      <figcaption class="sigfield-head">The latest signatures on this chain, one square per byte</figcaption>
+      <div id="field"></div>
+      <p class="sigfield-foot" id="field-foot">Loading signatures from the chain…</p>
+    </figure>
+  </div>
+</section>
+
+<section aria-labelledby="live-h">
+  <div class="wrap">
+    <h2 id="live-h" class="visually-hidden">Live numbers</h2>
+    <dl class="stats">
+      <div class="stat"><dt>Latest block</dt><dd id="s-head">…</dd></div>
+      <div class="stat"><dt>PQ accounts created</dt><dd id="s-accounts">…</dd></div>
+      <div class="stat"><dt>Sponsored operations</dt><dd id="s-ops">…</dd></div>
+      <div class="stat"><dt>Precompile checks passing</dt><dd id="s-conf">…</dd></div>
+    </dl>
+    <p class="muted after-stats"><a href="/board">See every check, gas figure and operation on the board</a></p>
+  </div>
+</section>
+
+<section aria-labelledby="what-h">
+  <div class="wrap grid-2">
+    <div class="measure">
+      <h2 id="what-h">What's on the lane</h2>
+      <p>BNB Chain's post-quantum wallet demo only runs against a node you build yourself, with a bundler you patch and gas you fund. PQLane runs those pieces for you, so a builder can go straight to the wallet.</p>
+      <p class="muted">Everything runs the open PR that adds the precompiles, so addresses, gas and input formats may still change. The board checks them every 15 minutes.</p>
+    </div>
+    <div class="panel">
+      <table>
+        <caption class="visually-hidden">Services</caption>
+        <tbody>
+          <tr><th scope="row">Public RPC</th><td>Read the chain and call contracts. <code>/rpc</code></td></tr>
+          <tr><th scope="row">Bundler</th><td>Accepts ML-DSA-44 and SLH-DSA UserOperations, including ones over 8,192 bytes. <code>/bundler</code></td></tr>
+          <tr><th scope="row">Paymaster</th><td>Pays the gas for your first 5 operations per account each day. <code>/paymaster</code></td></tr>
+          <tr><th scope="row">Faucet</th><td>0.05 tBNB per address per day, so your account has something to send. <code>/faucet</code></td></tr>
+          <tr><th scope="row">Precompiles</th><td>ML-DSA-44 at <code>0x71</code>, SLH-DSA-SHA2-128s at <code>0x72</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="cli-h">
+  <div class="wrap grid-2">
+    <div class="measure">
+      <h2 id="cli-h">Prefer the terminal?</h2>
+      <p>One command creates a key, gets devnet tBNB, deploys your account and sends a sponsored transfer. It needs Node.js 20.19 or later.</p>
+    </div>
+    <div>
+      <div class="copyable"><pre id="cli-cmd"><span class="c"># ML-DSA-44; use slh-dsa-sha2-128s for the other scheme</span>
+npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try ml-dsa-44</pre></div>
+    </div>
+  </div>
+</section>

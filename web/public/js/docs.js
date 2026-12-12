@@ -1,0 +1,10 @@
+import { getJson, fillOrigin } from "/js/common.js";
+fillOrigin();
+const cfg = await getJson("/api/config");
+const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+set("d-chain", String(cfg.chainId));
+set("d-ep", cfg.entryPoint);
+set("d-factory", cfg.factory);
+set("d-pm", cfg.paymaster);
+set("d-quota", String(cfg.policy.opsPerAccountPerDay));
+set("d-faucet", cfg.policy.faucetAmount);

@@ -1,0 +1,79 @@
+title: Try PQLane: send a post-quantum transaction
+nav: try
+script: /js/try.bundle.js
+---
+<section class="hero">
+  <div class="wrap grid-2">
+    <div class="measure">
+      <h1>Send one in about a minute</h1>
+      <p class="lede">Your browser makes a post-quantum key, the paymaster covers gas, and the bundler puts your operation on the chain. The key lives only in this tab; closing or reloading it throws the key away.</p>
+    </div>
+    <div class="panel">
+      <h2 class="h-small">What happens</h2>
+      <p class="muted">Your account is an ERC-4337 smart account whose owner is a post-quantum public key. Every operation carries that key and a fresh signature, and the account checks it with BSC's precompile at <code>0x71</code> or <code>0x72</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Steps">
+  <div class="wrap">
+    <noscript><p class="error-text">This page needs JavaScript to generate keys and sign. Use the command-line version below instead.</p></noscript>
+    <ol class="steps" id="steps">
+      <li class="step" data-state="active" id="step-scheme">
+        <div>
+          <h3>Choose a signature scheme</h3>
+          <div class="choice" role="radiogroup" aria-label="Signature scheme">
+            <label><input type="radio" name="scheme" value="ml-dsa-44" checked> <span><span class="dot ml"></span>ML-DSA-44</span></label>
+            <label><input type="radio" name="scheme" value="slh-dsa-sha2-128s"> <span><span class="dot slh"></span>SLH-DSA-SHA2-128s</span></label>
+          </div>
+          <p id="scheme-note">Lattice-based. 1,312-byte public key and 2,420-byte signature; signing is fast.</p>
+          <button class="btn" type="button" id="btn-key">Generate key</button>
+          <div class="out" id="out-key"></div>
+        </div>
+      </li>
+      <li class="step" data-state="pending" id="step-faucet">
+        <div>
+          <h3>Get devnet tBNB</h3>
+          <p>Your account needs a little tBNB to send. The faucet first asks your browser to solve a short puzzle, which keeps bots out.</p>
+          <button class="btn" type="button" id="btn-faucet" disabled>Get 0.05 tBNB</button>
+          <div class="out" id="out-faucet"></div>
+        </div>
+      </li>
+      <li class="step" data-state="pending" id="step-create">
+        <div>
+          <h3>Create the account</h3>
+          <p>The first operation deploys your account and is signed with your post-quantum key. The paymaster pays the gas.</p>
+          <button class="btn" type="button" id="btn-create" disabled>Create account</button>
+          <div class="out" id="out-create"></div>
+        </div>
+      </li>
+      <li class="step" data-state="pending" id="step-send">
+        <div>
+          <h3>Send tBNB</h3>
+          <p>Send 0.01 tBNB from your account. Leave the recipient as is to send to a fresh throwaway address.</p>
+          <div class="search">
+            <label class="visually-hidden" for="recipient">Recipient address</label>
+            <input id="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" disabled>
+            <button class="btn" type="button" id="btn-send" disabled>Send 0.01 tBNB</button>
+          </div>
+          <div class="out" id="out-send"></div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="cli-h">
+  <div class="wrap grid-2">
+    <div class="measure">
+      <h2 id="cli-h">The same flow from a terminal</h2>
+      <p>Runs every step above and prints links to the explorer. Needs Node.js 20.19 or later.</p>
+    </div>
+    <div>
+      <div class="copyable"><pre><span class="c"># ML-DSA-44</span>
+npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try ml-dsa-44
+<span class="c"># SLH-DSA-SHA2-128s</span>
+npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try slh-dsa-sha2-128s</pre></div>
+    </div>
+  </div>
+</section>

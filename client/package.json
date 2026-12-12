@@ -1,0 +1,23 @@
+{
+  "name": "pqlane",
+  "version": "0.1.0",
+  "description": "Quickstart client for the PQLane post-quantum ERC-4337 devnet",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "pqlane": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "pqlane.mjs",
+    "lane.json"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.6.1",
+    "viem": "2.58.10",
+    "@noble/hashes": "2.2.0"
+  }
+}

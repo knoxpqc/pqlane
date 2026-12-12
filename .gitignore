@@ -1,0 +1,12 @@
+node_modules/
+*.db
+*.db-*
+var/
+.env
+keys.json
+web/public/cli/*.tgz
+client/lane.json
+contracts/build/
+scripts/node_modules
+web/public/js/try.bundle.js
+web/public/*.html

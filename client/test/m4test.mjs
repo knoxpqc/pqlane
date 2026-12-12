@@ -1,0 +1,11 @@
+import { loadLane, createSigner, createAccount } from "../pqlane.mjs";
+const scheme = process.argv[2] ?? "ml-dsa-44";
+const lane = await loadLane("http://127.0.0.1:8717");
+const signer = createSigner(scheme);
+const acct = await createAccount(lane, signer);
+console.log(scheme, "account", acct.address);
+const r1 = await acct.send({ onStatus: (s) => process.stdout.write(s + " ") });
+console.log("\ncreate:", JSON.stringify(r1, (k, v) => typeof v === "bigint" ? v.toString() : v));
+const recipient = "0x000000000000000000000000000000000000dEaD";
+const r2 = await acct.send({ to: recipient, value: 0n });
+console.log("transfer:", JSON.stringify(r2, (k, v) => typeof v === "bigint" ? v.toString() : v));

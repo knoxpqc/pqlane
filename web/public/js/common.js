@@ -1,0 +1,168 @@
+// Shared helpers for PQLane pages. No dependencies.
+export async function getJson(path) {
+  const res = await fetch(path, { headers: { accept: "application/json" } });
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  return res.json();
+}
+
+export async function rpc(method, params = []) {
+  const res = await fetch("/rpc", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+  const body = await res.json();
+  if (body.error) throw new Error(body.error.message);
+  return body.result;
+}
+
+export const fmt = (n) => (n === null || n === undefined ? "–" : Number(n).toLocaleString("en-US"));
+export const short = (h, a = 6, b = 4) => (h && h.length > a + b + 2 ? `${h.slice(0, a + 2)}…${h.slice(-b)}` : h ?? "");
+export const ago = (sec) => (sec < 60 ? `${sec} s ago` : sec < 3600 ? `${Math.round(sec / 60)} min ago` : `${Math.round(sec / 3600)} h ago`);
+export const schemeLabel = (s) => ({ "ml-dsa-44": "ML-DSA-44", "slh-dsa-sha2-128s": "SLH-DSA-SHA2-128s" })[s] ?? "Unknown";
+export const schemeClass = (s) => ({ "ml-dsa-44": "ml", "slh-dsa-sha2-128s": "slh" })[s] ?? "ecdsa";
+
+export function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else node.setAttribute(k, v);
+  }
+  for (const c of children) node.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return node;
+}
+
+export const explorerLink = (hash, text) => el("a", { href: `/explorer?q=${hash}`, class: "hex" }, text ?? short(hash, 8, 6));
+
+/** Fill elements with class "lane-origin" with this site's origin (used in copyable commands). */
+export function fillOrigin() {
+  for (const n of document.querySelectorAll(".lane-origin")) n.textContent = location.origin;
+}
+
+/** Add copy buttons to .copyable blocks. */
+export function wireCopy() {
+  for (const block of document.querySelectorAll(".copyable")) {
+    const pre = block.querySelector("pre");
+    const btn = el("button", { type: "button", class: "copy-btn" }, "Copy");
+    btn.addEventListener("click", async () => {
+      const text = [...pre.childNodes].filter((n) => !(n.classList && n.classList.contains("c"))).map((n) => n.textContent).join("").trim();
+      try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; } catch { btn.textContent = "Select and copy"; }
+      setTimeout(() => (btn.textContent = "Copy"), 1600);
+    });
+    block.append(btn);
+  }
+}
+
+/** Draw bytes as a grid: one cell per byte, opacity = byte value. */
+export function drawBytes(canvas, hex, color, cols) {
+  const bytes = hex.startsWith("0x") ? hex.slice(2) : hex;
+  const n = bytes.length / 2;
+  const rows = Math.ceil(n / cols);
+  canvas.width = cols;
+  canvas.height = rows;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(cols, rows);
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+  for (let i = 0; i < cols * rows; i++) {
+    const v = i < n ? parseInt(bytes.slice(i * 2, i * 2 + 2), 16) : -1;
+    const a = v < 0 ? 0 : 0.12 + (v / 255) * 0.88;
+    img.data[i * 4] = Math.round(255 - (255 - r) * a);
+    img.data[i * 4 + 1] = Math.round(255 - (255 - g) * a);
+    img.data[i * 4 + 2] = Math.round(255 - (255 - b) * a);
+    img.data[i * 4 + 3] = v < 0 ? 0 : 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return { n, rows };
+}
+
+// ---------- byte field: one square per byte, the same scale on every page ----------
+export const COLORS = { ecdsa: "#8a96a3", ml: "#2f5dff", slh: "#b4237a" };
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hexBytes = (hex) => { const h = hex.startsWith("0x") ? hex.slice(2) : hex; const b = new Uint8Array(h.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16); return b; };
+
+/** The cell pitch (CSS px) for a field of this width; every band in a field shares it. */
+export function fieldPitch(width) { return width >= 760 ? 6 : width >= 480 ? 4 : 3; }
+
+/**
+ * Render bands of bytes, one square per byte, at one shared pitch.
+ * bands: [{ label, note, hex, kind: "ecdsa" | "ml" | "slh" }]. All bands fill at the same
+ * byte rate, so a longer fill means a bigger signature.
+ */
+export function byteField(root, bands, { rate = 9000, animate = true } = {}) {
+  root.classList.add("field");
+  const items = bands.map((b) => {
+    const bytes = hexBytes(b.hex);
+    const canvas = el("canvas", { "aria-hidden": "true" });
+    const label = el("div", { class: "band-label" },
+      el("span", { class: "band-name" }, el("span", { class: `dot ${b.kind}` }), b.label),
+      el("span", { class: "band-n" }, `${fmt(bytes.length)} bytes`));
+    if (b.note) label.append(el("span", { class: "band-note" }, b.note));
+    const scaleNote = el("span", { class: "band-note band-scale", hidden: "" }, "Drawn larger than the others so it stays visible");
+    label.append(scaleNote);
+    return { ...b, bytes, canvas, scaleNote, row: el("div", { class: "band" }, label, el("div", { class: "band-cells" }, canvas)) };
+  });
+  root.replaceChildren(...items.map((i) => i.row));
+  root.setAttribute("role", "img");
+  root.setAttribute("aria-label", items.map((i) => `${i.label}: ${fmt(i.bytes.length)} bytes`).join("; ") + ". One square per byte.");
+
+  const draw = (fraction) => {
+    const width = items[0].canvas.parentElement.clientWidth;
+    const shared = fieldPitch(root.clientWidth);
+    const dpr = window.devicePixelRatio || 1;
+    for (const it of items) {
+      // ECDSA is only 65 cells; on narrow screens give it a minimum cell size and say so.
+      const pitch = it.kind === "ecdsa" ? Math.max(shared, 6) : shared;
+      it.scaleNote.hidden = pitch === shared;
+      const cols = Math.max(1, Math.floor(width / pitch));
+      const gap = pitch >= 4 ? 1 : 0;
+      const rows = Math.ceil(it.bytes.length / cols);
+      const c = it.canvas;
+      if (c.width !== Math.round(cols * pitch * dpr) || c.height !== Math.round(rows * pitch * dpr)) {
+        c.width = Math.round(cols * pitch * dpr); c.height = Math.round(rows * pitch * dpr);
+        c.style.width = `${cols * pitch}px`; c.style.height = `${rows * pitch}px`;
+      }
+      const ctx = c.getContext("2d");
+      const shown = Math.min(it.bytes.length, Math.round(fraction(it.bytes.length)));
+      ctx.clearRect(0, 0, c.width, c.height);
+      const [r, g, b] = [1, 3, 5].map((k) => parseInt(COLORS[it.kind].slice(k, k + 2), 16));
+      const s = (pitch - gap) * dpr;
+      for (let i = 0; i < shown; i++) {
+        const a = 0.14 + (it.bytes[i] / 255) * 0.86;
+        ctx.fillStyle = `rgb(${Math.round(255 - (255 - r) * a)},${Math.round(255 - (255 - g) * a)},${Math.round(255 - (255 - b) * a)})`;
+        ctx.fillRect((i % cols) * pitch * dpr, Math.floor(i / cols) * pitch * dpr, s, s);
+      }
+    }
+  };
+  const all = () => draw((n) => n);
+  if (!animate || reducedMotion()) all();
+  else {
+    const t0 = performance.now();
+    const tick = (t) => {
+      const bytesSoFar = ((t - t0) / 1000) * rate;
+      draw((n) => Math.min(n, bytesSoFar));
+      if (items.some((i) => bytesSoFar < i.bytes.length)) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  let pending;
+  const ro = new ResizeObserver(() => { cancelAnimationFrame(pending); pending = requestAnimationFrame(all); });
+  ro.observe(root);
+  return { redraw: all };
+}
+
+/** The 65-byte ECDSA signature (r, s, v) of a transaction on this chain. */
+export async function ecdsaSignature(txHash) {
+  const tx = await rpc("eth_getTransactionByHash", [txHash]);
+  const v = tx.yParity !== undefined ? 27 + Number(tx.yParity) : Number(tx.v);
+  const pad = (h) => h.slice(2).padStart(64, "0");
+  return `0x${pad(tx.r)}${pad(tx.s)}${v.toString(16).padStart(2, "0")}`;
+}
+
+/** Split a PQ signature field (public key + signature) into its parts. */
+export const PK_BYTES = { "ml-dsa-44": 1312, "slh-dsa-sha2-128s": 32 };
+export function splitField(scheme, hex) {
+  const k = PK_BYTES[scheme] * 2;
+  const h = hex.slice(2);
+  return { publicKey: `0x${h.slice(0, k)}`, signature: `0x${h.slice(k)}` };
+}

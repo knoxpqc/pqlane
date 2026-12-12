@@ -1,0 +1,9 @@
+{
+  "name": "pqlane-web",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 build.py && NODE_PATH=../client/node_modules esbuild js-src/try.js --bundle --format=esm --minify --target=es2022 --outfile=public/js/try.bundle.js"
+  },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

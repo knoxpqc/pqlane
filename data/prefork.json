@@ -1,0 +1,3 @@
+{"label":"pre-fork baseline","block":109,"block_time":1797101219,"results":[
+ {"name":"ml-dsa-44 valid","address":"0x0000000000000000000000000000000000000071","result":"0x","estimate_gas_plain_call":172940},
+ {"name":"slh-dsa-sha2-128s valid","address":"0x0000000000000000000000000000000000000072","result":"0x","estimate_gas_plain_call":340741}]}

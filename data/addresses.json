@@ -1,0 +1,15 @@
+{
+  "chainId": 714,
+  "entryPoint": "0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108",
+  "entryPointVersion": "0.8",
+  "senderCreator": "0x449ED7C3e6Fee6a97311d4b55475DF59C44AdD33",
+  "factory": "0x61fB0A7120DfB03eE08CD7F547b3156963848f6E",
+  "paymaster": "0x39A570e54ed9d6bA8ddBAbfa2dE85bE8558d59F4",
+  "paymasterSigner": "0xCE17aF7b06026572896B800677bDc57092400266",
+  "faucet": "0xB0fc3e1A988BC2A59dDBfa20AF480958c10935bb",
+  "precompiles": {
+    "ml-dsa-44": "0x0000000000000000000000000000000000000071",
+    "slh-dsa-sha2-128s": "0x0000000000000000000000000000000000000072"
+  },
+  "deployedAtBlock": 537
+}
