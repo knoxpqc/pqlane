@@ -686,11 +686,14 @@ const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src
 
 function serveStatic(req, res, pathname) {
   let p = decodeURIComponent(pathname);
-  if (p === "/") p = "/index.html";
+  const zh = p === "/zh" || p.startsWith("/zh/");
+  if (p.length > 1 && p.endsWith("/")) p = p.slice(0, -1);
+  if (p === "/" || p === "") p = "/index.html";
+  else if (p === "/zh") p = "/zh/index.html";
   else if (!extname(p)) p = `${p}.html`;
   const file = normalize(join(WEB_DIR, p));
   if (!file.startsWith(WEB_DIR) || !existsSync(file) || !statSync(file).isFile()) {
-    const nf = join(WEB_DIR, "404.html");
+    const nf = join(WEB_DIR, zh && existsSync(join(WEB_DIR, "zh/404.html")) ? "zh/404.html" : "404.html");
     return send(res, 404, existsSync(nf) ? readFileSync(nf) : "Not found", { "content-type": "text/html; charset=utf-8", "content-security-policy": CSP });
   }
   const ext = extname(file);

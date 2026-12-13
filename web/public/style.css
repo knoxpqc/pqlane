@@ -35,7 +35,7 @@
   --down: #ff4d4d;
   --warn: #ffb547;
 
-  --sans: "Archivo", system-ui, sans-serif;
+  --sans: "Archivo", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
   --mono: "Plex Mono", ui-monospace, monospace;
   /* type scale (perfect fourth) */
   --t-2: 0.703rem;
@@ -259,3 +259,18 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--signal); 
   .tape-run { animation: none; transform: none; }
   .tape-track { overflow-x: auto; }
 }
+
+/* ---------- language switch ---------- */
+.lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; font: 500 0.74rem/1 var(--mono); }
+.lang-switch a { padding: 0.42rem 0.55rem; color: var(--steel); text-decoration: none; }
+.lang-switch a + a { border-left: 1px solid var(--line); font-family: var(--sans); font-size: 0.78rem; }
+.lang-switch a:hover { color: var(--bone); background: var(--ink-2); }
+.lang-switch a[aria-current="true"] { color: var(--bone); background: var(--ink-3); box-shadow: inset 0 -2px 0 var(--signal); }
+
+/* ---------- Simplified Chinese: CJK has no wide/condensed cuts and needs more air ---------- */
+:lang(zh) body { line-height: 1.75; letter-spacing: 0.01em; }
+:lang(zh) h1, :lang(zh) h2, :lang(zh) h3, :lang(zh) h4 { letter-spacing: 0.01em; line-height: 1.18; font-weight: 800; word-break: keep-all; line-break: strict; }
+:lang(zh) h1 { line-height: 1.12; }
+:lang(zh) .lede { line-height: 1.75; }
+:lang(zh) .btn { letter-spacing: 0.04em; }
+:lang(zh) .ribbon { letter-spacing: 0.02em; }
