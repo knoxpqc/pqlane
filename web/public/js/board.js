@@ -53,7 +53,7 @@ const GROUPS = [
 ];
 const caseName = (r) => r.name.replace(/^(ml-dsa-44|slh-dsa-sha2-128s|cross-wired:)\s*/, "");
 // Display names for the check cases; r.name stays the raw API name for logic.
-const CASE_ZH = { "valid": "有效输入", "tampered message": "篡改消息", "empty input": "空输入", "one byte": "仅一个字节", "one byte short": "少一个字节", "one byte long": "多一个字节", "zeroed signature": "签名全零", "ml input to 0x72": "ML 输入发往 0x72", "slh input to 0x71": "SLH 输入发往 0x71" };
+const CASE_ZH = { "valid": "有效签名", "tampered message": "篡改消息", "empty input": "空输入", "one byte": "仅一个字节", "one byte short": "少一个字节", "one byte long": "多一个字节", "zeroed signature": "签名全零", "ml input to 0x72": "ML 输入发往 0x72", "slh input to 0x71": "SLH 输入发往 0x71" };
 const caseText = (r) => t(caseName(r), CASE_ZH[caseName(r)] ?? caseName(r));
 const checkText = (r) => t(r.name, r.name.startsWith("cross-wired:") ? `交叉输入：${caseText(r)}` : `${r.name.slice(0, r.name.length - caseName(r).length).trim()} ${caseText(r)}`);
 const openChecks = new Set();

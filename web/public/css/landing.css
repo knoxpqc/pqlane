@@ -235,3 +235,18 @@
   .build-rows dt { grid-column: 1 / -1; }
   .who-list { grid-template-columns: 1fr; }
 }
+
+/* ---------- Simplified Chinese: CJK has no wide stretch, so headings get their own size, weight and leading ---------- */
+:lang(zh) .hero-copy h1 { font-size: clamp(2.4rem, 5.6vw, 5.8rem); font-weight: 900; line-height: 1.12; letter-spacing: 0; max-width: none; }
+:lang(zh) .hero-live { display: block; }
+:lang(zh) .stage-copy h2, :lang(zh) .proof-head h2, :lang(zh) .start-head h2 { font-size: clamp(2.1rem, 3.5vw, 3.4rem); font-weight: 900; line-height: 1.16; letter-spacing: 0.01em; }
+:lang(zh) .stage-lattice h2 { font-size: clamp(2rem, 3.2vw, 3.1rem); }
+:lang(zh) .start-head h2 { font-size: clamp(2.6rem, 5.2vw, 4.8rem); }
+:lang(zh) .try-k { font-weight: 900; line-height: 1.15; letter-spacing: 0; }
+:lang(zh) .stations h3, :lang(zh) .who-list b { font-weight: 800; }
+:lang(zh) main p, :lang(zh) .who-list span, :lang(zh) .try-d { text-wrap: pretty; }
+@media (max-width: 680px) {
+  :lang(zh) .hero-copy h1 { font-size: clamp(2.2rem, 10.4vw, 2.9rem); }
+  :lang(zh) .stage-copy h2, :lang(zh) .proof-head h2, :lang(zh) .start-head h2, :lang(zh) .stage-lattice h2 { font-size: 1.9rem; }
+  :lang(zh) .start-head h2 { font-size: 2.3rem; }
+}

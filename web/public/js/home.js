@@ -1,15 +1,15 @@
 // Landing page: the scroll-driven scene, the live quote panel, the size chart, proof and start.
-import { getJson, fmt, el, short, fillOrigin, wireCopy, laneOrigin, ecdsaSignature, schemeClass } from "/js/common.js";
+import { getJson, fmt, el, short, fillOrigin, wireCopy, laneOrigin, ecdsaSignature, schemeClass, t, link } from "/js/common.js";
 import { createScene, W, CORE, LAT, STATIONS, project } from "/js/scene.js";
 
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(hover: hover) and (pointer: fine)").matches && !reduce;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const ease = (t) => 1 - (1 - t) ** 3;
+const ease = (x) => 1 - (1 - x) ** 3;
 const beacon = (name) => { try { navigator.sendBeacon("/api/event", name); } catch {} };
 const utc = (sec) => new Date(sec * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
-const ageText = (t) => { const s = Math.max(0, Math.floor(Date.now() / 1000 - t)); return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m` : s < 86400 ? `${Math.floor(s / 3600)}h` : `${Math.floor(s / 86400)}d`; };
+const ageText = (sec) => { const s = Math.max(0, Math.floor(Date.now() / 1000 - sec)); return s < 60 ? t(`${s}s`, `${s} 秒前`) : s < 3600 ? t(`${Math.floor(s / 60)}m`, `${Math.floor(s / 60)} 分钟前`) : s < 86400 ? t(`${Math.floor(s / 3600)}h`, `${Math.floor(s / 3600)} 小时前`) : t(`${Math.floor(s / 86400)}d`, `${Math.floor(s / 86400)} 天前`); };
 const hexBytes = (hex) => { const h = hex.replace(/^0x/, ""); const b = new Uint8Array(h.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16); return b; };
 const pseudo = (n, seed) => Uint8Array.from({ length: n }, (_, i) => ((Math.sin(i * 12.9898 + seed) * 43758.5453) % 1 + 1) % 1 * 256 | 0);
 if (reduce) document.documentElement.classList.add("rm");
@@ -131,8 +131,8 @@ async function loadSizes() {
   if (carrier?.txHash) { const e = await ecdsaSignature(carrier.txHash).catch(() => null); if (e) sizes.ecdsa = hexBytes(e); }
   const src = $("sizes-src");
   src.replaceChildren();
-  if (ml || slh) { src.append("from blocks "); [ml, slh].filter(Boolean).forEach((x, i) => src.append(...(i ? [", "] : []), el("a", { href: `/explorer?q=${x.userOpHash}` }, fmt(x.block)))); }
-  else src.textContent = "illustrative bytes; board offline";
+  if (ml || slh) { src.append(t("from blocks ", "取自区块 ")); [ml, slh].filter(Boolean).forEach((x, i) => src.append(...(i ? [t(", ", "、")] : []), el("a", { href: link(`/explorer?q=${x.userOpHash}`) }, fmt(x.block)))); }
+  else src.textContent = t("illustrative bytes; board offline", "示意字节；看板离线");
   sizes.f = -1; queue();
 }
 loadSizes();
@@ -147,8 +147,8 @@ function values(s) {
   return {
     head: Number(s.head), accounts: s.accounts, sponsoredOps: s.sponsoredOps,
     accountsSplit: `${fmt(by(s.accountsByScheme, "ml-dsa-44").n ?? 0)} ML · ${fmt(by(s.accountsByScheme, "slh-dsa-sha2-128s").n ?? 0)} SLH`,
-    ops24h: s.ops24h !== undefined ? `${fmt(s.ops24h)} in the last 24 h` : "",
-    successRate: n ? `${(Math.floor((ok / n) * 1000) / 10).toFixed(1)}%` : "–", okOf: n ? `${fmt(ok)} of ${fmt(n)} succeeded` : "",
+    ops24h: s.ops24h !== undefined ? t(`${fmt(s.ops24h)} in the last 24 h`, `近 24 小时 ${fmt(s.ops24h)} 笔`) : "",
+    successRate: n ? `${(Math.floor((ok / n) * 1000) / 10).toFixed(1)}%` : "–", okOf: n ? t(`${fmt(ok)} of ${fmt(n)} succeeded`, `${fmt(n)} 笔中 ${fmt(ok)} 笔成功`) : "",
     checks: s.conformance ? `${s.conformance.passed}/${s.conformance.total}` : "–",
     gasMl: ml.avgGas ? fmt(ml.avgGas) : "–", gasSlh: slh.avgGas ? fmt(slh.avgGas) : "–",
     sizeMl: ml.avgPackedBytes ? `${fmt(ml.avgPackedBytes)} B` : "–", sizeSlh: slh.avgPackedBytes ? `${fmt(slh.avgPackedBytes)} B` : "–",
@@ -157,7 +157,7 @@ function values(s) {
 function countUp(node, to) {
   if (reduce || !Number.isFinite(to)) { node.textContent = fmt(to); return; }
   const t0 = performance.now();
-  const step = (t) => { const k = clamp((t - t0) / 1100); node.textContent = fmt(Math.round(to * ease(k))); if (k < 1) requestAnimationFrame(step); };
+  const step = (now) => { const k = clamp((now - t0) / 1100); node.textContent = fmt(Math.round(to * ease(k))); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 function fillQuote(s) {
@@ -186,23 +186,25 @@ function fillProof(s, animate) {
       m.dataset.at = String(c.checked_at);
       m.replaceChildren(...c.results.map((r) => {
         const kind = r.name.startsWith("ml-dsa") ? "ml" : r.name.startsWith("slh") ? "slh" : "x";
-        const name = r.name.replace(/^ml-dsa-44 /, "").replace(/^slh-dsa-sha2-128s /, "").replace(/^cross-wired: /, "cross-wired: ");
-        return el("li", { class: `cell ${r.pass ? "ok" : "bad"} ${kind}`, title: r.name },
+        const name = checkName(r.name.replace(/^ml-dsa-44 /, "").replace(/^slh-dsa-sha2-128s /, "").replace(/^cross-wired: /, "cross-wired: "));
+        return el("li", { class: `cell ${r.pass ? "ok" : "bad"} ${kind}`, title: t(r.name, `${kind === "ml" ? "ML-DSA-44 " : kind === "slh" ? "SLH-DSA-SHA2-128s " : ""}${name}`) },
           el("span", { class: "cell-k" }, kind === "ml" ? "0x71" : kind === "slh" ? "0x72" : "x"),
           el("span", { class: "cell-n" }, name),
-          el("span", { class: "cell-r" }, r.pass ? "pass" : "fail", r.precompile_gas ? el("small", {}, ` ${fmt(r.precompile_gas)} gas`) : ""));
+          el("span", { class: "cell-r" }, r.pass ? t("pass", "通过") : t("fail", "失败"), r.precompile_gas ? el("small", {}, ` ${fmt(r.precompile_gas)} gas`) : ""));
       }));
     }
-    $("checks-meta").replaceChildren(el("b", { class: c.passed === c.total ? "pass" : "fail" }, `${c.passed}/${c.total}`), ` · block ${fmt(c.block)} · ${utc(c.checked_at).slice(11)}`);
-  } else { m.replaceChildren(el("li", { class: "cell-empty" }, "No check has run yet.")); $("checks-meta").textContent = ""; }
+    $("checks-meta").replaceChildren(el("b", { class: c.passed === c.total ? "pass" : "fail" }, `${c.passed}/${c.total}`), t(` · block ${fmt(c.block)} · ${utc(c.checked_at).slice(11)}`, ` · 区块 ${fmt(c.block)} · ${utc(c.checked_at).slice(11)}`));
+  } else { m.replaceChildren(el("li", { class: "cell-empty" }, t("No check has run yet.", "尚未运行任何检查。"))); $("checks-meta").textContent = ""; }
 }
+const CHECK_ZH = { valid: "有效签名", "tampered message": "篡改消息", "empty input": "空输入", "one byte": "仅一个字节", "one byte short": "少一个字节", "one byte long": "多一个字节", "zeroed signature": "签名全零" };
+const checkName = (n) => t(n, CHECK_ZH[n] ?? n.replace(/^cross-wired: (ml|slh) input to (0x7\d)$/, (_, k, a) => `交叉输入：${k.toUpperCase()} 输入发往 ${a}`));
 function countProof() { if (data.status && !proofCounted) { proofCounted = true; fillProof(data.status, !data.cached); } }
 
 function offline(cached) {
   const when = cached ? utc(cached.s.conformance?.checked_at ?? cached.at) : null;
-  const msg = cached ? `Board offline. Last check ${when}.` : "Board offline. Live numbers will appear when it's back.";
-  $("q-state").textContent = "offline"; $("q-dot").dataset.state = "down";
-  $("q-foot").textContent = cached ? `· offline, showing last check ${when}` : "· offline";
+  const msg = cached ? t(`Board offline. Last check ${when}.`, `看板离线。最近一次检查：${when}。`) : t("Board offline. Live numbers will appear when it's back.", "看板离线。恢复后将显示实时数据。");
+  $("q-state").textContent = t("offline", "离线"); $("q-dot").dataset.state = "down";
+  $("q-foot").textContent = cached ? t(`· offline, showing last check ${when}`, `· 离线，显示最近一次检查 ${when}`) : t("· offline", "· 离线");
   $("proof-offline").textContent = msg; $("proof-offline").hidden = false;
   document.querySelector(".quote").classList.add("is-offline");
 }
@@ -212,7 +214,7 @@ async function refresh() {
   if (s && s.head) {
     data.status = s; data.cached = false;
     try { localStorage.setItem("pqlane:status", JSON.stringify({ at: Math.floor(Date.now() / 1000), s })); } catch {}
-    $("q-state").textContent = "live"; $("q-dot").dataset.state = "up"; $("q-foot").textContent = "· refreshed every 6 s";
+    $("q-state").textContent = t("live", "运行中"); $("q-dot").dataset.state = "up"; $("q-foot").textContent = t("· refreshed every 6 s", "· 每 6 秒刷新");
     $("proof-offline").hidden = true; document.querySelector(".quote").classList.remove("is-offline");
     fillQuote(s);
     if (proofCounted) fillProof(s, false); else if (seen.has("6")) countProof(); else fillProof(s, false);
@@ -237,7 +239,7 @@ async function tick() {
   if (health.head) { health.samples.push(Math.max(0, head - health.head)); if (health.samples.length > 48) health.samples.shift(); }
   health.head = head;
   node.textContent = fmt(head);
-  $("q-age").textContent = `${h.secondsSinceBlock ?? 0} s since last block`;
+  $("q-age").textContent = t(`${h.secondsSinceBlock ?? 0} s since last block`, `距上一区块 ${h.secondsSinceBlock ?? 0} 秒`);
   const ph = document.querySelector('#proof-stats [data-live="head"]');
   if (ph && !data.cached && proofCounted) ph.textContent = fmt(head);
   spark();
@@ -256,23 +258,23 @@ tick();
 setInterval(() => { if (!document.hidden) tick(); }, 2000);
 
 // ---------- operations: the trade table and the packets in the lane ----------
-const typeOf = (o) => (o.created ? "Create + transfer" : "Transfer");
+const typeOf = (o) => (o.created ? t("Create + transfer", "创建账户 + 转账") : t("Transfer", "转账"));
 async function ops() {
   let list = null;
   try { list = await getJson("/api/ops?limit=24"); } catch {}
   const body = $("trades");
-  if (!Array.isArray(list)) { if (!body.dataset.ok) body.replaceChildren(el("tr", {}, el("td", { colspan: "7", class: "muted" }, "Board offline. Operations will show here when it's back."))); return; }
+  if (!Array.isArray(list)) { if (!body.dataset.ok) body.replaceChildren(el("tr", {}, el("td", { colspan: "7", class: "muted" }, t("Board offline. Operations will show here when it's back.", "看板离线。恢复后将在此显示操作。")))); return; }
   scene?.ops(list);
   body.dataset.ok = "1";
-  if (!list.length) { body.replaceChildren(el("tr", {}, el("td", { colspan: "7", class: "muted" }, "No operations yet. ", el("a", { href: "/try" }, "Send the first one")))); return; }
+  if (!list.length) { body.replaceChildren(el("tr", {}, el("td", { colspan: "7", class: "muted" }, t("No operations yet. ", "暂无操作。"), el("a", { href: link("/try") }, t("Send the first one", "发送第一笔"))))); return; }
   body.replaceChildren(...list.slice(0, 8).map((o) => el("tr", {},
     el("td", {}, el("span", { class: `dot ${schemeClass(o.scheme)}`, "aria-hidden": "true" }), o.scheme === "slh-dsa-sha2-128s" ? "SLH-DSA" : "ML-DSA-44"),
-    el("td", {}, typeOf(o), o.success ? "" : el("span", { class: "fail" }, " failed")),
+    el("td", {}, typeOf(o), o.success ? "" : el("span", { class: "fail" }, t(" failed", " 失败"))),
     el("td", { class: "num" }, fmt(o.actual_gas_used)),
     el("td", { class: "num" }, fmt(o.packed_bytes)),
     el("td", { class: "num" }, fmt(o.block)),
     el("td", { class: "num" }, ageText(o.block_time)),
-    el("td", {}, el("a", { href: `/explorer?q=${o.user_op_hash}`, class: "hex" }, short(o.user_op_hash, 6, 4))))));
+    el("td", {}, el("a", { href: link(`/explorer?q=${o.user_op_hash}`), class: "hex" }, short(o.user_op_hash, 6, 4))))));
 }
 ops();
 setInterval(() => { if (!document.hidden) ops(); }, 15000);
@@ -287,23 +289,23 @@ getJson("/api/config").then((c) => {
 
 $("add-network").addEventListener("click", async () => {
   const note = $("add-network-note");
-  if (!cfg) { note.textContent = "The lane isn't answering right now; try again in a minute."; return; }
+  if (!cfg) { note.textContent = t("The lane isn't answering right now; try again in a minute.", "PQLane 暂时没有响应，请一分钟后重试。"); return; }
   const origin = laneOrigin();
-  if (!window.ethereum) { note.textContent = `No browser wallet found. Add it by hand: RPC ${origin}/rpc, chain ID ${cfg.chainId}, currency tBNB.`; return; }
+  if (!window.ethereum) { note.textContent = t(`No browser wallet found. Add it by hand: RPC ${origin}/rpc, chain ID ${cfg.chainId}, currency tBNB.`, `未检测到浏览器钱包。请手动添加：RPC ${origin}/rpc，链 ID ${cfg.chainId}，币种 tBNB。`); return; }
   try {
     await window.ethereum.request({ method: "wallet_addEthereumChain", params: [{
-      chainId: `0x${cfg.chainId.toString(16)}`, chainName: "PQLane devnet (unofficial)",
-      nativeCurrency: { name: "devnet tBNB", symbol: "tBNB", decimals: 18 },
+      chainId: `0x${cfg.chainId.toString(16)}`, chainName: t("PQLane devnet (unofficial)", "PQLane 开发网（非官方）"),
+      nativeCurrency: { name: t("devnet tBNB", "开发网 tBNB"), symbol: "tBNB", decimals: 18 },
       rpcUrls: [`${origin}/rpc`], blockExplorerUrls: [`${origin}/explorer`],
     }] });
-    note.textContent = "Added. It's read-only in your wallet: post-quantum accounts send through the bundler.";
-  } catch (e) { note.textContent = e?.code === 4001 ? "Cancelled in your wallet." : `Your wallet refused: ${e?.message ?? e}`; }
+    note.textContent = t("Added. It's read-only in your wallet: post-quantum accounts send through the bundler.", "已添加。它在钱包中是只读的：后量子账户通过打包器发送交易。");
+  } catch (e) { note.textContent = e?.code === 4001 ? t("Cancelled in your wallet.", "已在钱包中取消。") : t(`Your wallet refused: ${e?.message ?? e}`, `钱包拒绝了请求：${e?.message ?? e}`); }
 });
 
 for (const b of document.querySelectorAll("[data-copy]")) {
   b.addEventListener("click", async () => {
     const src = b.closest("div").querySelector("[data-copy-src]");
-    try { await navigator.clipboard.writeText(src.textContent.trim()); b.textContent = "Copied"; } catch { b.textContent = "Select it"; }
-    setTimeout(() => (b.textContent = "Copy"), 1600);
+    try { await navigator.clipboard.writeText(src.textContent.trim()); b.textContent = t("Copied", "已复制"); } catch { b.textContent = t("Select it", "请手动选择"); }
+    setTimeout(() => (b.textContent = t("Copy", "复制")), 1600);
   });
 }

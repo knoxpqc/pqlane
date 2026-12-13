@@ -1,0 +1,231 @@
+title: PQLane：在 BSC 开发网上发送后量子交易
+nav: home
+theme: landing
+style: /css/landing.css
+script: /js/home.js
+---
+<div class="scene" aria-hidden="true">
+  <canvas id="scene" class="scene-canvas"></canvas>
+  <div class="scene-labels" id="scene-labels">
+    <span class="sl sl-curve" data-anchor="curve">y² = x³ + 7 <i>secp256k1，实数域上的曲线</i></span>
+    <span class="sl sl-lat" data-anchor="lat-ml">模格 <i>ML-DSA</i></span>
+    <span class="sl sl-lat" data-anchor="lat-slh">哈希超树 <i>SLH-DSA</i></span>
+    <span class="sl sl-core ml" data-anchor="core-ml">0x71 <i>ML-DSA-44 · 10,000 gas</i></span>
+    <span class="sl sl-core slh" data-anchor="core-slh">0x72 <i>SLH-DSA-SHA2-128s · 60,000 gas</i></span>
+    <span class="sl sl-st" data-anchor="st-0">RPC <i>/rpc</i></span>
+    <span class="sl sl-st" data-anchor="st-1">打包器 <i>操作可超 8,192 B</i></span>
+    <span class="sl sl-st" data-anchor="st-2">Paymaster <i>每账户每天 <b data-policy="opsPerAccountPerDay">5</b> 笔操作</i></span>
+    <span class="sl sl-st" data-anchor="st-3">水龙头 <i>每天 <b data-policy="faucetAmount">0.05</b> tBNB</i></span>
+    <span class="sl sl-st" data-anchor="st-4">浏览器 + 看板 <i>每 15 分钟检查一次</i></span>
+  </div>
+</div>
+
+<nav class="rail" aria-label="本页章节">
+  <ol>
+    <li><a href="#s1" data-rail="1"><span class="rail-n">01</span><span class="rail-t">上线</span></a></li>
+    <li><a href="#s2" data-rail="2"><span class="rail-n">02</span><span class="rail-t">隐患</span></a></li>
+    <li><a href="#s3" data-rail="3"><span class="rail-n">03</span><span class="rail-t">格</span></a></li>
+    <li><a href="#s4" data-rail="4"><span class="rail-n">04</span><span class="rail-t">验证器</span></a></li>
+    <li><a href="#s5" data-rail="5"><span class="rail-n">05</span><span class="rail-t">通道</span></a></li>
+    <li><a href="#s6" data-rail="6"><span class="rail-n">06</span><span class="rail-t">实证</span></a></li>
+    <li><a href="#s7" data-rail="7"><span class="rail-n">07</span><span class="rail-t">开始</span></a></li>
+  </ol>
+</nav>
+
+<section class="stage stage-hero" id="s1" data-stage="1" aria-labelledby="h-hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 id="h-hero">BNB 智能链上的<wbr>后量子交易。<span class="hero-live">现已上线。</span></h1>
+      <p class="lede">PQLane 是一条公开的 BSC 开发网（devnet），已运行 ML-DSA-44 与 SLH-DSA 签名预编译合约，打包器（Bundler）、代付合约（Paymaster）和水龙头一应俱全。在浏览器中生成密钥，约一分钟即可发出一笔 Gas 代付的交易。</p>
+      <div class="actions">
+        <a class="btn large" href="/try" data-event="land:try:hero">发送一笔后量子交易</a>
+        <a class="btn large secondary" href="/board" data-event="land:board:hero">查看实时看板</a>
+      </div>
+      <p class="hero-spec label">链 ID <span data-cfg="chainId">714</span> · bnb-chain/bsc PR #3917 · FIPS 204 + FIPS 205 · 无需安装</p>
+    </div>
+
+    <aside class="quote" aria-labelledby="q-title">
+      <div class="quote-head">
+        <h2 id="q-title" class="quote-title"><span class="quote-dot" id="q-dot" aria-hidden="true"></span>pqlane 开发网</h2>
+        <span class="quote-state" id="q-state">连接中</span>
+      </div>
+      <div class="quote-block">
+        <p class="label">最新区块</p>
+        <p class="quote-big num" id="q-head" aria-live="off">…</p>
+        <p class="quote-sub num" id="q-age">&nbsp;</p>
+        <canvas class="quote-spark" id="q-spark" width="320" height="44" role="img" aria-label="每 2 秒出块数，在本页实时采样"></canvas>
+        <p class="quote-sparkcap label">每 2 秒出块数，本页实时采样</p>
+      </div>
+      <dl class="quote-rows">
+        <div><dt>后量子账户</dt><dd class="num" id="q-acc">…</dd></div>
+        <div><dt>代付操作</dt><dd class="num" id="q-ops">…</dd></div>
+        <div><dt>成功率</dt><dd class="num" id="q-rate">…</dd></div>
+        <div><dt>预编译检查</dt><dd class="num" id="q-checks">…</dd></div>
+      </dl>
+      <table class="quote-pair">
+        <caption class="visually-hidden">按签名方案统计的平均值</caption>
+        <thead><tr><th scope="col">平均值</th><th scope="col" class="num"><span class="dot ml" aria-hidden="true"></span>ML-DSA</th><th scope="col" class="num"><span class="dot slh" aria-hidden="true"></span>SLH-DSA</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">每笔操作 Gas</th><td class="num" id="q-gas-ml">…</td><td class="num" id="q-gas-slh">…</td></tr>
+          <tr><th scope="row">操作大小</th><td class="num" id="q-size-ml">…</td><td class="num" id="q-size-slh">…</td></tr>
+        </tbody>
+      </table>
+      <p class="quote-foot label"><a href="/api/status">/api/status</a> <span id="q-foot">· 每 6 秒刷新</span></p>
+    </aside>
+  </div>
+</section>
+
+<section class="stage stage-break" id="s2" data-stage="2" aria-labelledby="h-break">
+  <div class="wrap stage-grid">
+    <div class="stage-copy">
+      <h2 id="h-break">每个 BSC 钱包，<wbr>都押在一条曲线上。</h2>
+      <p class="stage-lede">每个 BSC 账户都用 secp256k1 上的 ECDSA 签名，这条曲线就是 y² = x³ + 7。它的安全只建立在一个假设上：没有人能从公钥反推出私钥。</p>
+      <p>而一台足够强大、运行 Shor 算法的量子计算机就能做到。任何发送过交易的地址，公钥早已公开在链上。</p>
+      <p class="muted">没有人知道这样的机器何时出现。但把一条链连同它的钱包和工具迁移到新的签名方案，需要数年时间，所以必须提前着手。</p>
+      <dl class="spec">
+        <div><dt>签名方案</dt><dd>ECDSA，secp256k1</dd></div>
+        <div><dt>签名</dt><dd class="num">65 字节</dd></div>
+        <div><dt>公钥</dt><dd>可从任意一笔已签名交易中恢复</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="stage stage-lattice" id="s3" data-stage="3" aria-labelledby="h-lattice">
+  <div class="wrap stage-grid">
+    <div class="stage-copy">
+      <h2 id="h-lattice">替代方案更大。大得多。</h2>
+      <p class="stage-lede">NIST 已标准化两种抗量子计算机的签名方案：基于模格的 ML-DSA（FIPS 204），以及基于哈希超树的 SLH-DSA（FIPS 205）。代价是体积。</p>
+      <figure class="sizes panel">
+        <figcaption class="sizes-head"><span>本链上的真实签名字段，每格代表 1 字节</span><span class="label" id="sizes-src">加载中…</span></figcaption>
+        <canvas id="sizes" class="sizes-canvas" role="img" aria-label="ECDSA：65 字节。ML-DSA-44：3,732 字节。SLH-DSA-SHA2-128s：7,888 字节。每格代表 1 字节，按比例绘制。"></canvas>
+        <ul class="sizes-key">
+          <li><span class="dot ecdsa" aria-hidden="true"></span>ECDSA <b class="num">65 B</b></li>
+          <li><span class="dot ml" aria-hidden="true"></span>ML-DSA-44 <b class="num">3,732 B</b> <span class="dim num">57×</span></li>
+          <li><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s <b class="num">7,888 B</b> <span class="dim num">121×</span></li>
+        </ul>
+        <p class="sizes-note">按比例绘制。后量子签名字段包含公钥：ML-DSA-44 为 2,420 + 1,312 B，SLH-DSA 为 7,856 + 32 B。</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="stage stage-verify" id="s4" data-stage="4" aria-labelledby="h-verify">
+  <div class="wrap stage-grid">
+    <div class="stage-copy">
+      <h2 id="h-verify">BSC 正为两者<wbr>加入验证器。</h2>
+      <p class="stage-lede">bnb-chain/bsc PR #3917（仍为草案）新增两个预编译合约，在链上原生验证这两种签名。智能账户能以固定的 Gas 成本验证一个后量子签名。</p>
+      <table class="spec-table">
+        <caption class="visually-hidden">PR #3917 中的后量子预编译合约</caption>
+        <thead><tr><th scope="col">地址</th><th scope="col">签名方案</th><th scope="col">标准</th><th scope="col" class="num">Gas</th></tr></thead>
+        <tbody>
+          <tr><td class="num addr">0x71</td><td><span class="dot ml" aria-hidden="true"></span>ML-DSA-44</td><td>FIPS 204</td><td class="num">10,000</td></tr>
+          <tr><td class="num addr">0x72</td><td><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s</td><td>FIPS 205</td><td class="num">60,000</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small"><a href="https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-736.md">BEP-736 草案</a>将这两个验证器列在 0x101 和 0x102；PR 使用的是 0x71 和 0x72，PQLane 与 PR 保持一致。BEP-713 是一份 BSC 后量子迁移路线图，目前仍是提案，尚未被采纳。</p>
+    </div>
+  </div>
+</section>
+
+<section class="stage stage-lane" id="s5" data-stage="5" aria-labelledby="h-lane">
+  <div class="wrap stage-grid">
+    <div class="stage-copy">
+      <h2 id="h-lane">整条通道我们来跑。你只管签名。</h2>
+      <p class="stage-lede">光有预编译合约，交易还进不了区块。后量子操作太大，标准打包器不收；新账户也没有 Gas。中间的每一环，PQLane 都替你运行。</p>
+      <ol class="stations">
+        <li><span class="st-n num">01</span><div><h3>RPC</h3><p>链 <span data-cfg="chainId">714</span> 的公共 JSON-RPC。</p></div></li>
+        <li><span class="st-n num">02</span><div><h3>打包器</h3><p>ERC-4337。接受超过 8,192 字节的操作；一笔 SLH-DSA 转账约 8.6 KB。</p></div></li>
+        <li><span class="st-n num">03</span><div><h3>Paymaster</h3><p>每个账户每天 <span data-policy="opsPerAccountPerDay">5</span> 笔操作的 Gas 由它代付。</p></div></li>
+        <li><span class="st-n num">04</span><div><h3>水龙头</h3><p>每个地址每天 <span data-policy="faucetAmount">0.05</span> 开发网 tBNB。</p></div></li>
+        <li><span class="st-n num">05</span><div><h3>浏览器与看板</h3><p>逐笔解码每个操作；每 15 分钟重新检查一次预编译合约。</p></div></li>
+      </ol>
+      <p class="lane-cap label" id="lane-cap">通道中流动的是最新的真实操作，面积对应字节数。 <span class="k"><span class="dot ml" aria-hidden="true"></span>ML-DSA-44</span> <span class="k"><span class="dot slh" aria-hidden="true"></span>SLH-DSA</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="stage stage-proof" id="s6" data-stage="6" aria-labelledby="h-proof">
+  <div class="wrap">
+    <div class="proof-head">
+      <h2 id="h-proof">每&nbsp;15&nbsp;分钟检查一次。全程公开。</h2>
+      <p class="stage-lede">看板在本链上用有效、篡改和格式错误三类输入调用两个预编译合约，并记录经过通道的每一笔操作。</p>
+    </div>
+    <p class="offline" id="proof-offline" role="status" hidden></p>
+    <dl class="proof-stats" id="proof-stats">
+      <div><dt>最新区块</dt><dd class="num" data-live="head">…</dd></div>
+      <div><dt>后量子账户</dt><dd class="num" data-live="accounts">…</dd><dd class="sub num" data-live="accountsSplit">&nbsp;</dd></div>
+      <div><dt>代付操作</dt><dd class="num" data-live="sponsoredOps">…</dd><dd class="sub num" data-live="ops24h">&nbsp;</dd></div>
+      <div><dt>成功率</dt><dd class="num" data-live="successRate">…</dd><dd class="sub num" data-live="okOf">&nbsp;</dd></div>
+    </dl>
+    <div class="proof-grid">
+      <div class="panel">
+        <div class="panel-head"><h3>预编译检查</h3><span id="checks-meta">…</span></div>
+        <ul class="matrix" id="matrix" aria-label="预编译检查结果"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>最新操作</h3><a href="/explorer">浏览器</a></div>
+        <div class="table-scroll">
+          <table class="trades">
+            <caption class="visually-hidden">最新 8 笔后量子操作</caption>
+            <thead><tr><th scope="col">签名方案</th><th scope="col">类型</th><th scope="col" class="num">Gas</th><th scope="col" class="num">字节</th><th scope="col" class="num">区块</th><th scope="col" class="num">时间</th><th scope="col">操作</th></tr></thead>
+            <tbody id="trades"><tr><td colspan="7" class="muted">正在加载操作…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="proof-more"><a class="btn secondary" href="/board" data-event="land:board:proof">在看板上查看全部检查、Gas 数据和操作</a></p>
+  </div>
+</section>
+
+<section class="stage stage-start" id="s7" data-stage="7" aria-labelledby="h-start">
+  <div class="wrap">
+    <div class="start-head">
+      <h2 id="h-start">现在就发一笔。</h2>
+      <p class="stage-lede">选一种签名方案。浏览器生成密钥，水龙头为它注资，Paymaster 代付 Gas。全程约一分钟。</p>
+    </div>
+    <div class="start-try">
+      <a class="try-big ml" href="/try?scheme=ml-dsa-44" data-event="land:try:ml">
+        <span class="try-k">体验 ML-DSA-44</span>
+        <span class="try-d">基于格，FIPS 204。签名字段 3,732 字节，验证消耗 10,000 Gas。</span>
+        <span class="try-go" aria-hidden="true">→</span>
+      </a>
+      <a class="try-big slh" href="/try?scheme=slh-dsa-sha2-128s" data-event="land:try:slh">
+        <span class="try-k">体验 SLH-DSA</span>
+        <span class="try-d">基于哈希，FIPS 205。签名字段 7,888 字节，验证消耗 60,000 Gas。</span>
+        <span class="try-go" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="start-grid">
+      <div class="panel start-cli">
+        <div class="panel-head"><h3>命令行</h3><span>Node.js 20.19+</span></div>
+        <div class="panel-body">
+          <div class="copyable" data-event="land:cli-copy"><pre>npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try ml-dsa-44</pre></div>
+          <p class="muted small">自动创建密钥、领取开发网 tBNB、部署你的账户并发送一笔代付转账。换成 <code>slh-dsa-sha2-128s</code> 即可体验另一种签名方案。</p>
+        </div>
+      </div>
+      <div class="panel start-build">
+        <div class="panel-head"><h3>开发者接入</h3><a href="/docs">文档</a></div>
+        <dl class="build-rows">
+          <div><dt>RPC</dt><dd><code class="hex" data-copy-src><span class="lane-origin"></span>/rpc</code></dd><dd><button class="btn small secondary" type="button" data-copy>复制</button></dd></div>
+          <div><dt>链 ID</dt><dd><code class="hex" data-copy-src data-cfg="chainId">714</code></dd><dd><button class="btn small secondary" type="button" data-copy>复制</button></dd></div>
+          <div><dt>Bundler</dt><dd><code class="hex" data-copy-src><span class="lane-origin"></span>/bundler</code></dd><dd><button class="btn small secondary" type="button" data-copy>复制</button></dd></div>
+          <div><dt>EntryPoint</dt><dd><code class="hex" data-copy-src data-cfg="entryPoint">…</code></dd><dd><button class="btn small secondary" type="button" data-copy>复制</button></dd></div>
+        </dl>
+        <div class="panel-body add-net">
+          <button class="btn secondary" type="button" id="add-network" data-event="land:add-network">添加网络到钱包</button>
+          <p class="muted small" id="add-network-note">将开发网添加到浏览器钱包，用于查看余额。在钱包中它是只读的：后量子账户通过打包器发送交易，而不是用钱包里的私钥。</p>
+        </div>
+      </div>
+    </div>
+    <div class="who">
+      <h3 class="who-h">适用人群</h3>
+      <ul class="who-list">
+        <li><b>钱包团队</b><span>基于真实的验证器，为后量子签名和账户流程做原型。</span></li>
+        <li><b>账户抽象服务商</b><span>4.4–8.6 KB 的操作，也能通过接受它们的打包器和 Paymaster 上链。</span></li>
+        <li><b>dApp 开发者</b><span>看看当调用方是后量子智能账户时，你的合约表现如何。</span></li>
+        <li><b>审计人员</b><span>直接测试预编译合约。全部 14 项检查及其输入均公开。</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
