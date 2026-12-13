@@ -36,7 +36,7 @@
   --warn: #ffb547;
 
   --sans: "Archivo", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", system-ui, sans-serif;
-  --mono: "Plex Mono", ui-monospace, monospace;
+  --mono: "Plex Mono", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", ui-monospace, monospace;
   /* type scale (perfect fourth) */
   --t-2: 0.703rem;
   --t-1: 0.82rem;

@@ -271,3 +271,9 @@ td.strong { color: var(--bone); font-weight: 500; }
   .hashline { flex-wrap: wrap; gap: 0.3rem 0.6rem; }
   .hashline .hex { order: 3; flex-basis: 100%; }
 }
+
+/* ---------- Simplified Chinese ---------- */
+/* Negative tracking tuned for Latin mono squeezes CJK glyphs; keep it neutral for Chinese values and titles. */
+:lang(zh) .kpi-v, :lang(zh) .verdict-title, :lang(zh) .sheet-kpis b { letter-spacing: 0; }
+:lang(zh) .kpi dt { letter-spacing: 0; }
+:lang(zh) .verdict-title, :lang(zh) .state h2 { font-weight: 800; }

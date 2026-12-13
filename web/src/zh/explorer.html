@@ -1,0 +1,38 @@
+title: PQLane 浏览器
+description: 在 PQLane 开发网上查询后量子 UserOperation、打包交易或账户：状态、签名方案、签名与操作大小、Gas 消耗和区块。
+nav: explorer
+script: /js/explorer.js
+style: /css/board.css
+---
+<header class="page-head term-head">
+  <div class="wrap">
+    <h1>浏览器</h1>
+    <p class="lede">在 PQLane 开发网（devnet）上查询 UserOperation 哈希、交易哈希或账户地址。</p>
+    <form class="cmd" id="search" role="search" novalidate>
+      <label class="visually-hidden" for="q">哈希或地址</label>
+      <div class="cmd-bar">
+        <span class="cmd-prompt" aria-hidden="true">&gt;</span>
+        <input id="q" name="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="q-hint" placeholder="0x… 操作哈希、交易哈希或地址">
+        <kbd class="cmd-key" aria-hidden="true">/</kbd>
+        <button class="btn" type="submit">查询</button>
+      </div>
+      <p class="cmd-hint" id="q-hint"><span id="q-kind">哈希为 66 个字符，地址为 42 个字符。</span><span id="q-example"></span></p>
+    </form>
+  </div>
+</header>
+<section aria-live="polite" class="term-sec">
+  <div class="wrap" id="result">
+    <div class="sec-head">
+      <h2>最新操作</h2>
+      <p class="sec-note">按时间倒序。打开任意一行即可查看完整记录。</p>
+    </div>
+    <div class="panel">
+      <div class="table-scroll">
+        <table class="t-dense t-ops">
+          <thead><tr><th>时间</th><th>签名方案</th><th>类型</th><th>账户</th><th>操作字节数（标线 8,192）</th><th class="num">Gas</th><th class="num">区块</th><th>操作</th><th>结果</th></tr></thead>
+          <tbody id="latest"><tr><td colspan="9" class="muted">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

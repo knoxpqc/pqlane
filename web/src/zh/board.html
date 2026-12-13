@@ -1,0 +1,154 @@
+title: PQLane 看板：预编译合约检查、Gas 与操作
+description: PQLane 开发网实时看板：最新区块、针对 0x71 上 ML-DSA-44 与 0x72 上 SLH-DSA 的 14 项预编译合约检查、签名与操作大小、各签名方案的 Gas 消耗，以及最新的后量子操作。
+nav: board
+script: /js/board.js
+style: /css/board.css
+---
+<header class="page-head term-head">
+  <div class="wrap term-head-grid">
+    <div>
+      <h1>看板</h1>
+      <p class="lede">PQLane 开发网（devnet）的实时数据。预编译合约检查每 15 分钟直接在链上运行一次；操作一旦打包进区块即会显示。</p>
+    </div>
+    <p class="feed-state" id="feed-state" data-state="loading"><span class="feed-dot" aria-hidden="true"></span><span id="feed-text">连接中…</span></p>
+  </div>
+</header>
+
+<section class="term-sec kpi-sec" aria-label="开发网概览">
+  <div class="wrap">
+    <dl class="kpis" aria-live="polite">
+      <div class="kpi"><dt>最新区块</dt><dd><span class="kpi-v num" id="b-head">…</span></dd><dd class="kpi-sub" id="b-chain">链 ID 714</dd></div>
+      <div class="kpi"><dt>距上个区块</dt><dd><span class="kpi-v num" id="b-age">…</span></dd><dd class="kpi-sub" id="b-age-sub">距上次出块</dd></div>
+      <div class="kpi"><dt>打包器</dt><dd><span class="kpi-v" id="b-bundler">…</span></dd><dd class="kpi-sub" id="b-pending">待处理操作</dd></div>
+      <div class="kpi"><dt>当前告警</dt><dd><span class="kpi-v num" id="b-alerts">…</span></dd><dd class="kpi-sub" id="b-alerts-sub">每 6 秒检查一次</dd></div>
+      <div class="kpi"><dt>后量子账户</dt><dd><span class="kpi-v num" id="b-accounts">…</span></dd><dd class="kpi-sub" id="b-accounts-sub">…</dd></div>
+      <div class="kpi"><dt>24 小时操作数</dt><dd><span class="kpi-v num" id="b-ops24">…</span></dd><dd class="kpi-sub" id="b-ops24-sub">…</dd></div>
+      <div class="kpi"><dt>成功率</dt><dd><span class="kpi-v num" id="b-success">…</span></dd><dd class="kpi-sub" id="b-success-sub">…</dd></div>
+    </dl>
+    <div id="alert-list" class="alert-list"></div>
+  </div>
+</section>
+
+<section class="term-sec" aria-labelledby="conf-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="conf-h">预编译合约检查</h2>
+      <p class="sec-note">对 <code>0x71</code> 和 <code>0x72</code> 的 14 次调用，每 15 分钟重新运行一次。展开任一检查可查看输入、预期结果和 Gas。</p>
+    </div>
+    <div class="panel conf">
+      <div class="verdict" id="conf-verdict" data-state="loading">
+        <div class="verdict-main">
+          <span class="verdict-mark" aria-hidden="true"></span>
+          <div>
+            <p class="verdict-title" id="conf-title">正在加载最新一次运行…</p>
+            <p class="verdict-sub" id="conf-meta">加载中…</p>
+          </div>
+        </div>
+        <div class="verdict-score num" id="conf-score" aria-hidden="true">–</div>
+      </div>
+      <dl class="conf-facts">
+        <div><dt>最近运行（UTC）</dt><dd class="num" id="conf-time">…</dd></div>
+        <div><dt>所在区块</dt><dd class="num" id="conf-block">…</dd></div>
+        <div><dt>节点</dt><dd class="num" id="conf-node">…</dd></div>
+        <div><dt>PtolemyPQ 激活时间</dt><dd class="num" id="conf-fork">…</dd></div>
+        <div><dt>历史</dt><dd class="num" id="conf-hist">…</dd></div>
+      </dl>
+      <div class="checkgrid" id="conf-grid"></div>
+      <details class="checks-detail">
+        <summary>全部检查汇总表：输入大小、预期结果与 Gas</summary>
+        <div class="table-scroll">
+          <table class="t-dense">
+            <thead><tr><th>检查</th><th>地址</th><th class="num">输入字节</th><th>预期</th><th>结果</th><th class="num">Gas</th></tr></thead>
+            <tbody id="conf-body"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="term-sec" aria-labelledby="fork-h">
+  <div class="wrap two-col">
+    <div class="panel">
+      <div class="panel-head"><h2 id="fork-h">硬分叉前后</h2><span>有效输入</span></div>
+      <div class="panel-body panel-prose">
+        <p>PtolemyPQ 激活前，<code>0x71</code> 和 <code>0x72</code> 是空账户，调用不返回任何内容；激活后，它们返回 32 字节的 true 或 false。Gas 在 EVM 内部围绕这次调用测量，因为如此大的普通交易按 calldata 计价，而非按预编译合约计价。</p>
+      </div>
+      <div class="table-scroll">
+        <table class="t-dense">
+          <thead><tr><th>有效输入目标</th><th>分叉前</th><th>分叉后</th><th class="num">分叉后 Gas</th></tr></thead>
+          <tbody id="fork-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2 id="drift-h">地址核对</h2><span>PR #3917 与 BEP-736 对比</span></div>
+      <div class="panel-body panel-prose">
+        <p>节点采用 PR 中的地址，而 BEP-736 草案文本列出的地址与之不同。在规范定稿之前，工具不应硬编码其中任何一组。</p>
+      </div>
+      <div class="table-scroll">
+        <table class="t-dense">
+          <thead><tr><th>签名方案</th><th>本链（PR #3917）</th><th>BEP-736 草案</th></tr></thead>
+          <tbody id="drift-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="term-sec" aria-labelledby="size-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="size-h">大小</h2>
+      <p class="sec-note">两张图使用同一刻度：0 至 10,000 字节。橙色线标示 8,192 字节，即大多数打包器执行的上限（ERC-7562）。</p>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-head"><h3>签名大小</h3><span>签名字段字节数</span></div>
+        <div class="panel-body">
+          <p class="panel-note">UserOperation 签名字段的字节数。对后量子签名方案而言，即公钥加签名。</p>
+          <div class="sizebars" id="sig-bars"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>完整操作大小</h3><span>PQLane 平均值</span></div>
+        <div class="panel-body">
+          <p class="panel-note">PQLane 上操作经 ABI 编码后的平均大小，对照大多数打包器执行的 8,192 字节上限（ERC-7562）。</p>
+          <div class="sizebars" id="op-bars"></div>
+          <p class="limit-note"><span class="limit-key" aria-hidden="true"></span>8,192 字节。PQLane 的打包器接受超过此上限的操作。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="term-sec" aria-labelledby="gas-h">
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-head"><h2 id="gas-h">各签名方案 Gas</h2><span>PQLane 上的全部操作</span></div>
+      <div class="table-scroll">
+        <table class="t-dense">
+          <thead><tr><th>签名方案</th><th class="num">操作数</th><th class="num">成功</th><th class="num">成功率</th><th class="num">验证 Gas（预编译合约）</th><th class="num">单笔操作平均 Gas</th><th class="col-bar"><span class="visually-hidden">平均 Gas 图示</span></th></tr></thead>
+          <tbody id="gas-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="term-sec" aria-labelledby="ops-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="ops-h">最新操作</h2>
+      <p class="sec-note">按时间倒序，每 6 秒刷新。条形图显示完整操作相对 8,192 字节标线的大小。</p>
+    </div>
+    <div class="panel">
+      <div class="table-scroll">
+        <table class="t-dense t-ops">
+          <thead><tr><th>时间</th><th>签名方案</th><th>类型</th><th class="num">签名</th><th>操作字节数（标线 8,192）</th><th class="num">Gas</th><th class="num">区块</th><th>操作</th><th>交易</th><th>结果</th></tr></thead>
+          <tbody id="ops-body"><tr><td colspan="10" class="muted">加载中…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
