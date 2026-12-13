@@ -125,13 +125,14 @@ check("S6", "paymaster signer key has never sent a transaction (signing only)", 
   try { await requestFaucet(lane, a.address, await solveChallenge(lane)); check("S7", "second request for same address refused", false, "accepted"); }
   catch (e) { check("S7", "second request for same address refused", /24 hours/.test(e.message), e.message.slice(0, 80)); }
   let ipRefused = false, granted = 1;
-  for (let i = 0; i < 4 && !ipRefused; i++) {
+  const faucetLimit = lane.policy.faucetPerNetworkPerDay ?? 6;
+  for (let i = 0; i < faucetLimit + 1 && !ipRefused; i++) {
     await new Promise((r) => setTimeout(r, 5500)); // stay under the faucet's request-rate limit
     const t = createAccount(lane, createSigner("ml-dsa-44"));
     try { await requestFaucet(lane, (await t).address, await solveChallenge(lane)); granted++; }
-    catch (e) { ipRefused = /per network/.test(e.message); }
+    catch (e) { ipRefused = /faucet payouts/.test(e.message); }
   }
-  check("S7", "per-network limit stops further addresses", ipRefused, `granted ${granted} before refusal`);
+  check("S7", "per-network limit stops further addresses at the published limit", ipRefused && granted === faucetLimit, `granted ${granted} of ${faucetLimit} before refusal`);
   const r = await fetch(lane.faucetUrl, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ address: a.address }) });
   const body = await r.json();
   check("S7", "request without proof of work refused", r.status === 400 && /proof/i.test(body.error), body.error);

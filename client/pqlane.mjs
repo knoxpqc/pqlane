@@ -34,14 +34,28 @@ const packedOpType = parseAbiParameters(
 export const packedSize = (op) => size(encodeAbiParameters(packedOpType, [toPackedUserOperation(op)]));
 const entryPointAbi = parseAbi(["function getNonce(address sender, uint192 key) view returns (uint256)"]);
 
-/** Fetch the lane's addresses and endpoints from its /api/config. */
-export async function loadLane(baseUrl) {
+/** Error for when the lane itself is down or mid-reset, as opposed to a problem with the caller's request. */
+export class LaneUnavailableError extends Error {}
+
+/** Check the lane is producing blocks and its bundler is up. Throws LaneUnavailableError if not. */
+export async function checkLane(base) {
+  let h;
+  try { h = await (await fetch(`${base}/api/health`, { cache: "no-store" })).json(); } catch { h = null; }
+  if (!h) throw new LaneUnavailableError(`Can't reach PQLane at ${base}. Check the address and your connection, or try again in a few minutes.`);
+  if (!h.ok) throw new LaneUnavailableError(`PQLane isn't working right now: ${h.problem[0].toLowerCase()}${h.problem.slice(1)}. This isn't something you did. The board at ${base}/board shows when it's back.`);
+  return h;
+}
+
+/** Fetch the lane's addresses and endpoints from its /api/config, after checking the lane is up. */
+export async function loadLane(baseUrl, { check = true } = {}) {
   const base = baseUrl.replace(/\/$/, "");
+  if (check) await checkLane(base);
   const res = await fetch(`${base}/api/config`);
   if (!res.ok) throw new Error(`PQLane config: HTTP ${res.status}`);
   const cfg = await res.json();
   return {
     ...cfg,
+    base,
     rpcUrl: `${base}/rpc`,
     bundlerUrl: `${base}/bundler`,
     paymasterUrl: `${base}/paymaster`,
@@ -97,9 +111,17 @@ const unhex = (op) => Object.fromEntries(Object.entries(op).map(([k, v]) => [k, 
 export async function createAccount(lane, signer, { salt = toHex(0n, { size: 32 }) } = {}) {
   const chain = createPublicClient({ transport: http(lane.rpcUrl) });
   const factoryArgs = [signer.id, signer.ownerKeyHash, salt];
-  const address = getAddress(await chain.readContract({
-    address: lane.factory, abi: factoryAbi, functionName: "getAddress", args: factoryArgs,
-  }));
+  let address;
+  try {
+    address = getAddress(await chain.readContract({
+      address: lane.factory, abi: factoryAbi, functionName: "getAddress", args: factoryArgs,
+    }));
+  } catch (e) {
+    if (e.name === "ContractFunctionExecutionError" || e.name === "ContractFunctionZeroDataError") {
+      throw new LaneUnavailableError(`PQLane's account factory isn't answering on the current chain, which usually means the devnet is being reset. This isn't something you did; try again in a few minutes${lane.base ? ` or check ${lane.base}/board` : ""}.`);
+    }
+    throw e;
+  }
 
   async function isDeployed() {
     const code = await chain.getCode({ address });
@@ -176,7 +198,11 @@ export async function requestFaucet(lane, address, proof) {
     body: JSON.stringify({ address, ...proof }),
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `Faucet: HTTP ${res.status}`);
+  if (!res.ok) {
+    const err = new Error(body.error ?? `Faucet: HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
   return body;
 }
 
@@ -197,4 +223,10 @@ export async function solveChallenge(lane, { onProgress } = {}) {
     if (zeros >= bits) return { challenge, nonce };
     if (onProgress && nonce % 20_000 === 19_999) { onProgress(nonce + 1, 2 ** bits); await new Promise((r) => setTimeout(r, 0)); }
   }
+}
+
+/** A short, readable message for any error from this client (viem errors carry long debugging dumps). */
+export function describeError(e) {
+  const msg = e?.shortMessage ?? e?.message ?? String(e);
+  return msg.split("\n")[0].slice(0, 400);
 }

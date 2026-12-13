@@ -1,5 +1,5 @@
 // Browser try flow. Bundled with the PQLane client into /js/try.bundle.js.
-import { loadLane, createSigner, createAccount, solveChallenge, requestFaucet } from "../../client/pqlane.mjs";
+import { loadLane, createSigner, createAccount, solveChallenge, requestFaucet, describeError } from "../../client/pqlane.mjs";
 import { formatEther, parseEther, getAddress } from "viem";
 import { generatePrivateKey, privateKeyToAddress } from "viem/accounts";
 import { el, explorerLink, short, fillOrigin, wireCopy, byteField, ecdsaSignature, splitField, fmt } from "../public/js/common.js";
@@ -9,7 +9,7 @@ const NOTES = {
   "ml-dsa-44": "Lattice-based. 1,312-byte public key and 2,420-byte signature; signing is fast.",
   "slh-dsa-sha2-128s": "Hash-based. 32-byte public key and 7,856-byte signature; signing takes a few seconds and the operation is over 8 KB.",
 };
-let lane, signer, account;
+let lane, signer, account, funded = false;
 
 function state(step, s) { $(`step-${step}`).dataset.state = s; }
 function out(id, ...nodes) { const o = $(id); o.replaceChildren(...nodes); }
@@ -20,7 +20,7 @@ function kv(pairs) {
 }
 function fail(step, outId, err) {
   state(step, "error");
-  out(outId, el("p", { class: "error-text", role: "alert" }, err.message ?? String(err)));
+  out(outId, el("p", { class: "error-text", role: "alert" }, describeError(err)));
 }
 async function busy(btn, label, fn) {
   const was = btn.textContent;
@@ -44,7 +44,7 @@ $("btn-key").addEventListener("click", () => busy($("btn-key"), "Generating…",
     state("scheme", "done");
     state("faucet", "active");
     out("out-key", kv([
-      ["Account", el("span", { class: "hex" }, account.address)],
+      ["Account", explorerLink(account.address, account.address)],
       ["Owner key hash", el("span", { class: "hex" }, short(signer.ownerKeyHash, 10, 8))],
     ]));
     $("btn-faucet").disabled = false;
@@ -57,7 +57,7 @@ $("btn-faucet").addEventListener("click", () => busy($("btn-faucet"), "Solving t
     const proof = await solveChallenge(lane, {
       onProgress: (n, expected) => { $("btn-faucet").textContent = `Solving the puzzle… ${fmt(n)} of about ${fmt(expected)} tries`; },
     });
-    $("btn-faucet").textContent = "Sending tBNB…";
+    $("btn-faucet").textContent = "Puzzle solved. Sending tBNB and waiting for a block…";
     const r = await requestFaucet(lane, account.address, proof);
     await account.chain.waitForTransactionReceipt({ hash: r.txHash, timeout: 30_000 });
     const bal = await account.chain.getBalance({ address: account.address });
@@ -66,7 +66,16 @@ $("btn-faucet").addEventListener("click", () => busy($("btn-faucet"), "Solving t
     out("out-faucet", kv([["Balance", `${formatEther(bal)} tBNB`], ["Transaction", explorerLink(r.txHash)]]));
     $("btn-faucet").hidden = true;
     $("btn-create").disabled = false;
-  } catch (e) { fail("faucet", "out-faucet", e); $("btn-faucet").disabled = false; }
+    funded = true;
+  } catch (e) {
+    fail("faucet", "out-faucet", e);
+    if (e.status === 429) {
+      // Creating the account is sponsored and needs no tBNB; let people carry on.
+      $("btn-faucet").hidden = true;
+      state("create", "active");
+      $("btn-create").disabled = false;
+    } else $("btn-faucet").disabled = false;
+  }
 }));
 
 const STATUS = { sponsoring: "Asking the paymaster…", signing: "Signing with your PQ key…", sending: "Sending to the bundler…", waiting: "Waiting for a block…" };
@@ -100,6 +109,11 @@ $("btn-create").addEventListener("click", () => busy($("btn-create"), "Working�
       { kind: scheme === "ml-dsa-44" ? "ml" : "slh", label: scheme === "ml-dsa-44" ? "ML-DSA-44" : "SLH-DSA", hex: splitField(scheme, r.signature).signature, note: "Your operation" },
     ]);
     $("btn-create").hidden = true;
+    if (!funded) {
+      state("send", "error");
+      out("out-send", el("p", {}, "Sending needs tBNB from the faucet, which your network has used up for now. Your account is created; open it in the explorer from step 1."));
+      return;
+    }
     $("recipient").disabled = false;
     $("recipient").value = privateKeyToAddress(generatePrivateKey());
     $("btn-send").disabled = false;
@@ -114,7 +128,7 @@ $("btn-send").addEventListener("click", () => busy($("btn-send"), "Working…", 
     const recv = await account.chain.getBalance({ address: to });
     state("send", "done");
     out("out-send", resultView(r), kv([["Recipient balance", `${formatEther(recv)} tBNB`]]),
-      el("p", {}, "Done. Reload the page to try the other scheme with a new key."));
+      el("p", {}, `Done. Reload the page to try the other scheme with a new key. Each network gets ${lane.policy.faucetPerNetworkPerDay ?? 6} faucet payouts a day.`));
     $("btn-send").hidden = true;
     $("recipient").disabled = true;
   } catch (e) { fail("send", "out-send", e); $("btn-send").disabled = false; }

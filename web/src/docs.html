@@ -24,7 +24,8 @@ script: /js/docs.js
           <tr><th scope="row">Faucet</th><td><code><span class="lane-origin"></span>/faucet</code></td></tr>
           <tr><th scope="row">Config as JSON</th><td><code><span class="lane-origin"></span>/api/config</code></td></tr>
           <tr><th scope="row">Node</th><td>bnb-chain/bsc PR #3917 at <code>24f83b2</code>, plus an <code>--override.ptolemypq</code> flag to schedule the fork</td></tr>
-          <tr><th scope="row">Block time</th><td>About 3 seconds, one validator</td></tr>
+          <tr><th scope="row">Block time</th><td>Under a second, one validator</td></tr>
+          <tr><th scope="row">Source</th><td><a href="https://github.com/knoxpqc/pqlane">github.com/knoxpqc/pqlane</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -65,10 +66,31 @@ script: /js/docs.js
         <li>A sponsorship is valid for 5 minutes.</li>
         <li>The public bundler only accepts operations that use the PQLane paymaster.</li>
       </ul>
-      <p>The <a href="/try">Try it page</a> and the command-line client do all of this for you. The client is a small ES module: <a href="/cli/pqlane-0.1.0.tgz">pqlane-0.1.0.tgz</a>.</p>
+      <p>The <a href="/try">Try it page</a> and the command-line client do all of this for you. The client is a small ES module: <a href="/cli/pqlane-0.1.0.tgz">pqlane-0.1.0.tgz</a> (<code>pqlane.mjs</code> inside is the reference for everything below; run <code>pqlane help</code> for the CLI).</p>
+
+      <h2 id="own-client">Write your own client</h2>
+      <h3>Account address and deployment</h3>
+      <ul>
+        <li>Factory: <code>getAddress(uint8 algorithm, bytes32 ownerKeyHash, bytes32 salt) view returns (address)</code> and <code>createAccount(uint8 algorithm, bytes32 ownerKeyHash, bytes32 salt) returns (address)</code>.</li>
+        <li><code>algorithm</code>: <code>0</code> for ML-DSA-44, <code>1</code> for SLH-DSA-SHA2-128s.</li>
+        <li><code>ownerKeyHash</code> = <code>keccak256(publicKey)</code> over the raw public-key bytes (1,312 or 32). Any <code>salt</code> works; the client uses zero, so one key maps to one address.</li>
+        <li>On the account's first operation set <code>factory</code> to the factory address and <code>factoryData</code> to the <code>createAccount</code> calldata (v0.8's split form of <code>initCode</code>). Leave both out afterwards.</li>
+      </ul>
+      <h3>Call and signature</h3>
+      <ul>
+        <li><code>callData</code> is <code>execute(address recipient, uint256 amount)</code>. Creating the account is a call with amount 0.</li>
+        <li>The <code>signature</code> field is the public key and the signature concatenated, no ABI encoding: 1,312 + 2,420 = 3,732 bytes for ML-DSA-44, 32 + 7,856 = 7,888 bytes for SLH-DSA.</li>
+        <li>The message is the 32-byte EntryPoint v0.8 <code>userOpHash</code> itself, signed with plain FIPS 204 / FIPS 205 signing (no pre-hash, empty context string), which is what <code>@noble/post-quantum</code>'s <code>sign</code> does. Randomised and deterministic signatures both verify. The account calls the precompile with <code>publicKey ‖ userOpHash ‖ signature</code>.</li>
+      </ul>
+      <h3>Paymaster response</h3>
+      <p><code>pm_sponsorUserOperation</code> returns <code>callGasLimit</code>, <code>verificationGasLimit</code>, <code>preVerificationGas</code>, <code>paymaster</code>, <code>paymasterVerificationGasLimit</code>, <code>paymasterPostOpGasLimit</code>, <code>paymasterData</code>, <code>maxFeePerGas</code> and <code>maxPriorityFeePerGas</code> (hex strings) to copy into the op, plus <code>validUntil</code> (Unix seconds) and <code>quota</code> (<code>{used, limit}</code>), which aren't op fields. Don't change any op field after sponsoring except <code>signature</code>, or the paymaster signature no longer matches. <code>pm_getQuota(address)</code> returns the account's quota.</p>
+      <h3>Bundler methods</h3>
+      <p><code>eth_sendUserOperation</code>, <code>eth_estimateUserOperationGas</code>, <code>eth_getUserOperationReceipt</code>, <code>eth_getUserOperationByHash</code>, <code>eth_supportedEntryPoints</code> and <code>eth_chainId</code>. Operations must use the PQLane paymaster.</p>
+      <h3>Is the lane up?</h3>
+      <p><code>GET /api/health</code> returns <code>{"ok", "problem", "head", "secondsSinceBlock", "bundler"}</code>; <code>problem</code> is a plain-language reason when <code>ok</code> is false.</p>
 
       <h2 id="faucet">Faucet</h2>
-      <p>Get a challenge from <code>GET /faucet/challenge</code>, find a nonce such that <code>sha256("challenge:nonce")</code> starts with the requested number of zero bits, then <code>POST /faucet</code> with <code>{"address", "challenge", "nonce"}</code>. Each address can receive <span id="d-faucet">0.05</span> tBNB once per 24 hours, and each network 3 times.</p>
+      <p>Get a challenge from <code>GET /faucet/challenge</code>, find a nonce such that <code>sha256("challenge:nonce")</code> starts with the requested number of zero bits, then <code>POST /faucet</code> with <code>{"address", "challenge", "nonce"}</code>. Each address can receive <span id="d-faucet">0.05</span> tBNB once per 24 hours, and each network (your public IP address) 6 times. <code>nonce</code> is a JSON number. A refusal is HTTP 429 with an <code>error</code> message that says when the next payout frees up. Creating an account doesn't need tBNB.</p>
 
       <h2 id="rpc">Public RPC limits</h2>
       <p>The public RPC serves reads, <code>eth_call</code> and <code>eth_estimateGas</code>. It doesn't accept raw transactions; send UserOperations to the bundler instead. <code>eth_getLogs</code> covers at most 5,000 blocks per call. Requests are rate-limited per network.</p>

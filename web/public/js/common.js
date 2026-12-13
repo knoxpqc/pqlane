@@ -166,3 +166,24 @@ export function splitField(scheme, hex) {
   const h = hex.slice(2);
   return { publicKey: `0x${h.slice(0, k)}`, signature: `0x${h.slice(k)}` };
 }
+
+/** Show a banner on every page while the lane can't serve users (chain stalled, bundler down). */
+async function laneBanner() {
+  let h = null;
+  try { h = await (await fetch("/api/health", { cache: "no-store" })).json(); } catch {}
+  let bar = document.getElementById("lane-down");
+  if (h && h.ok) { bar?.remove(); return; }
+  if (!bar) {
+    bar = el("div", { id: "lane-down", class: "lane-down", role: "status" }, el("div", { class: "wrap" }));
+    document.querySelector(".ribbon")?.after(bar) ?? document.body.prepend(bar);
+  }
+  const msg = h ? `${h.problem}.` : "The PQLane server isn't answering.";
+  bar.firstChild.replaceChildren(el("strong", {}, "PQLane is down right now. "),
+    `${msg} Trying it here or with the command-line client will fail until it's back. `,
+    ...(location.pathname === "/board" ? [] : [el("a", { href: "/board" }, "See the board")]));
+}
+if (!window.__pqlaneBanner) {
+  window.__pqlaneBanner = true;
+  laneBanner();
+  setInterval(laneBanner, 30_000);
+}

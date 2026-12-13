@@ -48,7 +48,7 @@ const POLICY = {
   maxFeePerGas: BigInt(env.MAX_FEE_PER_GAS ?? 10_000_000_000),
   sponsorshipTtl: 300,
   faucetAmount: parseEther(env.FAUCET_AMOUNT ?? "0.05"),
-  faucetPerIpPerDay: Number(env.FAUCET_PER_IP_PER_DAY ?? 3),
+  faucetPerIpPerDay: Number(env.FAUCET_PER_IP_PER_DAY ?? 6),
   faucetDailyCap: Number(env.FAUCET_DAILY_CAP ?? 500),
   faucetAlarmBalance: parseEther(env.FAUCET_ALARM ?? "1000"),
   powBits: Number(env.POW_BITS ?? 18),
@@ -69,6 +69,7 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS accounts (address TEXT PRIMARY KEY, scheme TEXT, factory TEXT, block INTEGER, tx_hash TEXT);
   CREATE TABLE IF NOT EXISTS faucet (id INTEGER PRIMARY KEY AUTOINCREMENT, address TEXT, ip TEXT, amount TEXT, tx_hash TEXT, created_at INTEGER, day TEXT);
   CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
+  CREATE TABLE IF NOT EXISTS transfers (user_op_hash TEXT PRIMARY KEY, recipient TEXT, value TEXT);
   CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, message TEXT, created_at INTEGER, resolved_at INTEGER);
   CREATE INDEX IF NOT EXISTS ops_block ON ops(block);
   CREATE INDEX IF NOT EXISTS sp_sender_day ON sponsorships(sender, day);
@@ -417,7 +418,10 @@ async function handlePaymaster(req, res, body, ip) {
   } catch (e) {
     if (e instanceof RpcError) return send(res, 200, { jsonrpc: "2.0", id, error: { code: e.code, message: e.message, ...(e.data ? { data: e.data } : {}) } });
     console.error("paymaster internal error:", e.shortMessage ?? e.message, e.details ?? "");
-    send(res, 200, { jsonrpc: "2.0", id, error: { code: -32603, message: "Sponsorship failed on the server side; try again in a few seconds" } });
+    const problem = laneProblem();
+    send(res, 200, { jsonrpc: "2.0", id, error: { code: -32603, message: problem
+      ? `${problem}, so nothing can be sponsored right now. This isn't caused by your operation; the board shows when the lane is back.`
+      : "Sponsorship failed on the server side; try again in a few seconds" } });
   }
 }
 
@@ -451,12 +455,21 @@ async function faucet(body, ip) {
   try { req = JSON.parse(body); } catch { throw new HttpError(400, "Send JSON: {address, challenge, nonce}"); }
   let address;
   try { address = getAddress(req.address); } catch { throw new HttpError(400, "Invalid address"); }
+  const problem = laneProblem();
+  if (problem) throw new HttpError(503, `${problem}, so the faucet can't pay out right now. The board shows when the lane is back.`);
   const powErr = checkProof(req.challenge, req.nonce);
   if (powErr) throw new HttpError(400, powErr);
   const day = today();
   const since = now() - 86_400;
   if (db.prepare("SELECT 1 FROM faucet WHERE address = ? AND created_at > ?").get(address, since)) throw new HttpError(429, "This address already received devnet tBNB in the last 24 hours");
-  if (!EXEMPT_IPS.has(ip) && db.prepare("SELECT COUNT(*) n FROM faucet WHERE ip = ? AND created_at > ?").get(ipKey(ip), since).n >= POLICY.faucetPerIpPerDay) throw new HttpError(429, `Limit of ${POLICY.faucetPerIpPerDay} faucet requests per network per 24 hours`);
+  if (!EXEMPT_IPS.has(ip)) {
+    const used = db.prepare("SELECT COUNT(*) n, MIN(created_at) first FROM faucet WHERE ip = ? AND created_at > ?").get(ipKey(ip), since);
+    if (used.n >= POLICY.faucetPerIpPerDay) {
+      const wait = Math.max(60, used.first + 86_400 - now());
+      const mins = Math.ceil(wait / 60), h = Math.floor(mins / 60), m = mins % 60;
+      throw new HttpError(429, `Your network has used its ${POLICY.faucetPerIpPerDay} faucet payouts for the last 24 hours; the next one frees up in ${h ? `${h} h ` : ""}${m} min. You can still create an account without tBNB: the paymaster pays for that.`);
+    }
+  }
   if (db.prepare("SELECT COUNT(*) n FROM faucet WHERE day = ?").get(day).n >= POLICY.faucetDailyCap) { alert("faucet-cap", "Faucet daily cap reached"); throw new HttpError(429, "The faucet's daily cap is reached; try again tomorrow (UTC)"); }
   // Reserve the slot before sending so parallel requests can't double-spend the limits.
   const info = db.prepare("INSERT INTO faucet (address, ip, amount, tx_hash, created_at, day) VALUES (?, ?, ?, NULL, ?, ?)")
@@ -480,6 +493,7 @@ async function faucet(body, ip) {
 const opEvent = entryPointAbi.find((x) => x.name === "UserOperationEvent");
 const deployedEvent = entryPointAbi.find((x) => x.name === "AccountDeployed");
 const txCache = new Map();
+const executeAbi = parseAbi(["function execute(address recipient, uint256 amount)"]);
 
 async function opDetails(txHash) {
   let ops = txCache.get(txHash);
@@ -523,6 +537,12 @@ async function indexOnce() {
       l.transactionHash, Number(l.blockNumber), blockTimes.get(l.blockNumber), isAddressEqual(l.args.paymaster, addresses.paymaster) ? 1 : 0,
       depLogs.some((d) => d.args.userOpHash === l.args.userOpHash) || !!(p && p.initCode && p.initCode !== "0x") ? 1 : 0,
       p ? size(p.signature) : null, p ? p.packedBytes : null);
+    if (p) {
+      try {
+        const { args } = decodeFunctionData({ abi: executeAbi, data: p.callData });
+        if (args[1] > 0n) db.prepare("INSERT OR REPLACE INTO transfers (user_op_hash, recipient, value) VALUES (?, ?, ?)").run(l.args.userOpHash, getAddress(args[0]), args[1].toString());
+      } catch {}
+    }
   }
   for (const l of opLogs) {
     const sender = getAddress(l.args.sender);
@@ -535,6 +555,14 @@ async function indexOnce() {
 
 // ---------- health, alerts, conformance ----------
 const health = { head: null, headTime: null, lastHeadChange: Date.now(), bundler: null, alto: null };
+/** Plain-language reason the lane can't serve users right now, or null. */
+function laneProblem() {
+  if (!health.head) return "The gateway can't reach the devnet node";
+  const idle = now() - health.headTime;
+  if (idle > 60) return `The devnet hasn't produced a block for ${idle < 3600 ? `${Math.round(idle / 60)} min` : `${Math.round(idle / 3600)} h`}`;
+  if (health.bundler === false) return "The bundler is down";
+  return null;
+}
 function alert(kind, message) {
   const open = db.prepare("SELECT id FROM alerts WHERE kind = ? AND resolved_at IS NULL").get(kind);
   if (open) return;
@@ -635,7 +663,12 @@ const configPayload = {
   precompiles: addresses.precompiles,
   bep736Draft: { "ml-dsa-44": "0x0000000000000000000000000000000000000101", "slh-dsa-sha2-128s": "0x0000000000000000000000000000000000000102" },
   build: { bsc: "bnb-chain/bsc PR #3917 @ 24f83b2 + PtolemyPQ override flag", fork: "PtolemyPQ" },
-  policy: { opsPerAccountPerDay: POLICY.opsPerAccountPerDay, faucetAmount: formatEther(POLICY.faucetAmount), powBits: POLICY.powBits },
+  policy: { opsPerAccountPerDay: POLICY.opsPerAccountPerDay, opsPerNetworkPerDay: POLICY.opsPerIpPerDay, faucetAmount: formatEther(POLICY.faucetAmount),
+    faucetPerNetworkPerDay: POLICY.faucetPerIpPerDay, powBits: POLICY.powBits },
+  labels: {
+    [addresses.entryPoint]: "EntryPoint v0.8", [addresses.factory]: "PQLane account factory", [addresses.paymaster]: "PQLane paymaster",
+    [keys.faucet.address]: "PQLane faucet", [keys.bundlerExecutor.address]: "PQLane bundler",
+  },
 };
 
 // ---------- static ----------
@@ -707,6 +740,18 @@ const server = createServer(async (req, res) => {
         if (!["ml-dsa-44", "slh-dsa-sha2-128s"].includes(scheme)) throw new HttpError(400, "scheme must be ml-dsa-44 or slh-dsa-sha2-128s");
         const v = kvGet(`sig:${scheme}`);
         return v ? send(res, 200, JSON.parse(v), { ...cors, "cache-control": "public, max-age=30" }) : send(res, 404, { error: "No operation for this scheme yet" }, cors);
+      }
+      if (path === "/api/health") {
+        const problem = laneProblem();
+        return send(res, 200, { ok: !problem, problem, head: health.head?.toString() ?? null, secondsSinceBlock: health.headTime ? now() - health.headTime : null, bundler: health.bundler }, { ...cors, "cache-control": "no-store" });
+      }
+      if (path === "/api/incoming") {
+        let a;
+        try { a = getAddress(url.searchParams.get("address") ?? ""); } catch { throw new HttpError(400, "address must be a 0x-prefixed 20-byte address"); }
+        const ops = db.prepare(`SELECT t.user_op_hash, t.value, o.sender, o.block, o.tx_hash FROM transfers t JOIN ops o ON o.user_op_hash = t.user_op_hash
+          WHERE t.recipient = ? AND o.success = 1 ORDER BY o.block DESC LIMIT 50`).all(a);
+        const faucet = db.prepare("SELECT amount, tx_hash, created_at FROM faucet WHERE address = ? AND tx_hash IS NOT NULL ORDER BY created_at DESC LIMIT 20").all(a);
+        return send(res, 200, { ops, faucet }, cors);
       }
       if (path === "/api/healthz") return send(res, health.head && health.bundler ? 200 : 503, { ok: !!(health.head && health.bundler), head: health.head?.toString() }, cors);
       throw new HttpError(404, "Unknown API path");

@@ -64,6 +64,9 @@ code, .mono { font-family: var(--mono); font-size: 0.9em; }
 /* ribbon + header */
 .ribbon { background: var(--warn-bg); border-bottom: 1px solid #e6d58a; font-size: var(--t-1); }
 .ribbon .wrap { padding-top: 0.45rem; padding-bottom: 0.45rem; }
+.lane-down { background: #fbe3e3; border-bottom: 1px solid #e0a3a3; color: #5c1414; font-size: var(--t0); }
+.lane-down .wrap { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+.lane-down a { color: inherit; }
 .site-head .wrap { display: flex; align-items: baseline; gap: 2rem; padding-top: 1.1rem; padding-bottom: 1.1rem; flex-wrap: wrap; }
 .wordmark { font-weight: 700; font-stretch: 80%; font-size: var(--t1); letter-spacing: -0.02em; text-decoration: none; }
 .wordmark span { color: var(--ink-2); font-weight: 500; }

@@ -7,6 +7,24 @@ sponsoring paymaster, a faucet, a conformance board and an explorer.
 
 Independent devnet. No value, may reset, not affiliated with BNB Chain.
 
+## Try it
+
+On a running lane (written `LANE` below, for example `https://lane.example`),
+open `LANE/try` and click through four steps: make a key, get devnet tBNB,
+create the account, send. From a terminal (Node 20.19 or later):
+
+```bash
+npx -y LANE/cli/pqlane-0.1.0.tgz try ml-dsa-44
+npx -y LANE/cli/pqlane-0.1.0.tgz try slh-dsa-sha2-128s
+```
+
+The lane's `/try` page shows these commands with its own address filled in.
+`pqlane help` lists the options. The faucet gives each network 6 payouts a
+day; creating an account is sponsored and works without one. To write your
+own client, see `LANE/docs`, section "Write your own client".
+
+The rest of this file is for running your own lane.
+
 ## Layout
 
 | Path | What |
@@ -23,8 +41,10 @@ Independent devnet. No value, may reset, not affiliated with BNB Chain.
 
 ## Run
 
-Requires Node 22.13+ (built-in SQLite), Python 3, a PtolemyPQ node and Alto
-(see `../devnet`).
+Running a lane requires Node 22.13+ (the gateway uses built-in SQLite), Python 3,
+a PtolemyPQ node and Alto; the node and bundler setup is in
+[knoxpqc/pqlane-devnet](https://github.com/knoxpqc/pqlane-devnet). The client
+and CLI alone need only Node 20.19+.
 
 ```bash
 cp .env.example .env            # then fill in paths; keys.json lives outside the repo
