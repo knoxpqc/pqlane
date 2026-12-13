@@ -9,19 +9,19 @@ Independent devnet. No value, may reset, not affiliated with BNB Chain.
 
 ## Try it
 
-On a running lane (written `LANE` below, for example `https://lane.example`),
-open `LANE/try` and click through four steps: make a key, get devnet tBNB,
-create the account, send. From a terminal (Node 20.19 or later):
+The public lane is at **https://pqlane.xyz**. Open https://pqlane.xyz/try and
+click through four steps: make a key, get devnet tBNB, create the account,
+send. From a terminal (Node 20.19 or later):
 
 ```bash
-npx -y LANE/cli/pqlane-0.1.0.tgz try ml-dsa-44
-npx -y LANE/cli/pqlane-0.1.0.tgz try slh-dsa-sha2-128s
+npx -y https://pqlane.xyz/cli/pqlane-0.1.0.tgz try ml-dsa-44
+npx -y https://pqlane.xyz/cli/pqlane-0.1.0.tgz try slh-dsa-sha2-128s
 ```
 
-The lane's `/try` page shows these commands with its own address filled in.
 `pqlane help` lists the options. The faucet gives each network 6 payouts a
 day; creating an account is sponsored and works without one. To write your
-own client, see `LANE/docs`, section "Write your own client".
+own client, see https://pqlane.xyz/docs, section "Write your own client".
+Live status: https://pqlane.xyz/board. News: [@PQLaneHQ](https://x.com/PQLaneHQ).
 
 The rest of this file is for running your own lane.
 

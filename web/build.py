@@ -24,6 +24,7 @@ SHELL = """<!doctype html>
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="ML-DSA-44 and SLH-DSA signatures from the PQLane devnet drawn one square per byte, next to a 65-byte ECDSA signature">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="pqlane-origin" content="{site}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">

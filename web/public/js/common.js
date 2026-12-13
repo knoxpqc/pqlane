@@ -35,9 +35,12 @@ export function el(tag, attrs = {}, ...children) {
 
 export const explorerLink = (hash, text) => el("a", { href: `/explorer?q=${hash}`, class: "hex" }, text ?? short(hash, 8, 6));
 
-/** Fill elements with class "lane-origin" with this site's origin (used in copyable commands). */
+/** The lane's public address: set at build time (SITE_URL), else wherever this page was opened. */
+export const laneOrigin = () => document.querySelector('meta[name="pqlane-origin"]')?.content || location.origin;
+
+/** Fill elements with class "lane-origin" with the lane's public address (used in copyable commands). */
 export function fillOrigin() {
-  for (const n of document.querySelectorAll(".lane-origin")) n.textContent = location.origin;
+  for (const n of document.querySelectorAll(".lane-origin")) n.textContent = laneOrigin();
 }
 
 /** Add copy buttons to .copyable blocks. */
