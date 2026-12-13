@@ -29,6 +29,12 @@ async function busy(btn, label, fn) {
   try { await fn(); } finally { btn.textContent = was; }
 }
 
+// /try?scheme=… (from the /why page) preselects a scheme.
+{
+  const want = new URLSearchParams(location.search).get("scheme");
+  const pick = want && document.querySelector(`input[name="scheme"][value="${CSS.escape(want)}"]`);
+  if (pick) { pick.checked = true; $("scheme-note").textContent = NOTES[pick.value]; }
+}
 for (const r of document.querySelectorAll('input[name="scheme"]')) {
   r.addEventListener("change", () => { $("scheme-note").textContent = NOTES[r.value]; });
 }

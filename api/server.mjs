@@ -70,11 +70,13 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS faucet (id INTEGER PRIMARY KEY AUTOINCREMENT, address TEXT, ip TEXT, amount TEXT, tx_hash TEXT, created_at INTEGER, day TEXT);
   CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
   CREATE TABLE IF NOT EXISTS transfers (user_op_hash TEXT PRIMARY KEY, recipient TEXT, value TEXT);
+  CREATE TABLE IF NOT EXISTS events (day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, name));
   CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, message TEXT, created_at INTEGER, resolved_at INTEGER);
   CREATE INDEX IF NOT EXISTS ops_block ON ops(block);
   CREATE INDEX IF NOT EXISTS sp_sender_day ON sponsorships(sender, day);
   CREATE INDEX IF NOT EXISTS sp_ip_day ON sponsorships(ip, day);
 `);
+const EVENT_NAME = /^(why:section:[1-8]|why:try:(hero|try-ml|try-slh|nav)|why:cli-copy|why:add-network|why:builder-copy)$/;
 const kvGet = (k) => db.prepare("SELECT v FROM kv WHERE k = ?").get(k)?.v;
 const kvSet = (k, v) => db.prepare("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(k, String(v));
 
@@ -115,7 +117,7 @@ function clientIp(req) {
 const ipKey = (ip) => createHash("sha256").update(`pqlane:${ip}`).digest("hex").slice(0, 16); // never store raw IPs
 
 // Token buckets: { ratePerSec, burst }
-const LIMITS = { rpc: [5, 40], bundler: [2, 20], paymaster: [1, 10], faucet: [0.2, 3], api: [5, 40], static: [20, 100] };
+const LIMITS = { event: [1, 30], rpc: [5, 40], bundler: [2, 20], paymaster: [1, 10], faucet: [0.2, 3], api: [5, 40], static: [20, 100] };
 const buckets = new Map();
 function allow(ip, kind) {
   if (EXEMPT_IPS.has(ip)) return true;
@@ -722,6 +724,13 @@ const server = createServer(async (req, res) => {
       return send(res, 200, { challenge: newChallenge(), bits: POLICY.powBits }, cors);
     }
     if (path === "/faucet") return await post("faucet", 4 * 1024, async (b) => send(res, 200, await faucet(b, ip), cors));
+    if (path === "/api/event") {
+      // Anonymous daily totals for the /why page (section reached, button clicks). No identifiers are stored.
+      if (req.method !== "POST") throw new HttpError(405, "Use POST");
+      const name = (await readBody(req, 256)).trim();
+      if (allow(ip, "event") && EVENT_NAME.test(name)) db.prepare("INSERT INTO events (day, name, n) VALUES (?, ?, 1) ON CONFLICT(day, name) DO UPDATE SET n = n + 1").run(today(), name);
+      return send(res, 204, "");
+    }
     if (path.startsWith("/api/")) {
       if (!allow(ip, "api")) throw new HttpError(429, "Too many requests; slow down");
       if (path === "/api/config") return send(res, 200, configPayload, cors);

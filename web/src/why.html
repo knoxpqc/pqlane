@@ -1,0 +1,198 @@
+title: PQLane — post-quantum transactions on BNB Smart Chain
+description: A public BSC devnet with ML-DSA and SLH-DSA precompiles, a PQ bundler, paymaster and faucet. No node needed.
+nav: why
+theme: theme-dark
+cta: 1
+style: /why.css
+script: /js/why.js
+image: og-why.png
+image_alt: Post-quantum accounts on BSC. Live. Three blocks drawn to scale: a 65-byte ECDSA signature, 3,732 bytes for ML-DSA-44 and 7,888 bytes for SLH-DSA.
+---
+<nav class="rail" aria-label="Story sections">
+  <a href="#s1" data-rail="1"><span class="visually-hidden">1. Live today</span></a>
+  <a href="#s2" data-rail="2"><span class="visually-hidden">2. The problem</span></a>
+  <a href="#s3" data-rail="3"><span class="visually-hidden">3. The standard</span></a>
+  <a href="#s4" data-rail="4"><span class="visually-hidden">4. BNB Chain's move</span></a>
+  <a href="#s5" data-rail="5"><span class="visually-hidden">5. The gap</span></a>
+  <a href="#s6" data-rail="6"><span class="visually-hidden">6. What PQLane does</span></a>
+  <a href="#s7" data-rail="7"><span class="visually-hidden">7. Live proof</span></a>
+  <a href="#s8" data-rail="8"><span class="visually-hidden">8. Try it</span></a>
+</nav>
+
+<section id="s1" class="why-hero" data-section="1">
+  <div class="why-wrap hero-grid">
+    <div class="hero-copy">
+      <h1>Post-quantum transactions on BNB Smart Chain. Live today.</h1>
+      <p class="why-lede">PQLane is a public devnet with BSC's post-quantum signature precompiles switched on, plus the bundler, paymaster and faucet you need to use them. No node to run. Nothing to install.</p>
+      <div class="why-actions">
+        <a class="btn cta" href="/try" data-event="why:try:hero">Try it in your browser</a>
+        <a class="btn ghost" href="#s2">Scroll the story ↓</a>
+      </div>
+      <p class="ticker" id="ticker">Loading live numbers…</p>
+    </div>
+    <div class="hero-vis" id="hero-vis">
+      <canvas id="hero-field" role="img" aria-label="The bytes of a real ML-DSA-44 signature from this devnet, one square per byte"></canvas>
+      <div class="byte-tip" id="byte-tip" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section id="s2" class="chapter" data-section="2" data-scene="ecdsa">
+  <div class="why-wrap chapter-grid">
+    <div class="chapter-vis"><div class="stage">
+      <canvas class="scene" id="scene-ecdsa" role="img" aria-label="A 65-byte ECDSA signature as 65 squares; a red scan line turns them red, marking them forgeable"></canvas>
+      <p class="stage-label" id="ecdsa-label"><span class="mono">65 bytes</span> <span class="forged">forgeable</span></p>
+    </div></div>
+    <div class="chapter-copy">
+      <p class="kicker">THE PROBLEM</p>
+      <h2>Every BSC account today is protected by one curve.</h2>
+      <p>Wallets on BNB Smart Chain sign with ECDSA on secp256k1. A large enough quantum computer running Shor's algorithm could derive a private key from a public key, and every address that has ever sent a transaction has exposed its public key on-chain.</p>
+      <p class="footnote">Nobody knows exactly when. That's why migration starts before it's needed.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s3" class="chapter" data-section="3" data-scene="sizes">
+  <div class="why-wrap chapter-grid">
+    <div class="chapter-vis"><div class="stage">
+      <canvas class="scene" id="scene-sizes" role="img" aria-label="Three blocks to scale, one square per byte: ECDSA 65 bytes, ML-DSA-44 3,732 bytes, SLH-DSA 7,888 bytes"></canvas>
+    </div></div>
+    <div class="chapter-copy">
+      <p class="kicker">THE FIX EXISTS</p>
+      <h2>NIST has standardised post-quantum signatures.</h2>
+      <p>In 2024 NIST published FIPS 204 (ML-DSA, lattice-based) and FIPS 205 (SLH-DSA, hash-based). They're designed to resist known quantum attacks. The catch: they're much bigger than ECDSA.</p>
+      <ul class="sizes">
+        <li><span class="sw ecdsa"></span>ECDSA: <b class="mono">65 bytes</b></li>
+        <li><span class="sw ml"></span>ML-DSA-44: 2,420-byte signature + 1,312-byte key = <b class="mono">3,732 bytes</b></li>
+        <li><span class="sw slh"></span>SLH-DSA-SHA2-128s: 7,856-byte signature + 32-byte key = <b class="mono">7,888 bytes</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="s4" class="chapter" data-section="4" data-scene="chips">
+  <div class="why-wrap chapter-grid">
+    <div class="chapter-vis"><div class="stage">
+      <div class="chips" id="scene-chips" role="img" aria-label="Two verifier chips, 0x71 for ML-DSA-44 and 0x72 for SLH-DSA, lighting up">
+        <div class="chip" data-at="0.2"><span class="chip-addr mono">0x71</span><span class="chip-name">ML-DSA-44</span><span class="chip-gas mono">10,000 gas</span></div>
+        <div class="chip" data-at="0.45"><span class="chip-addr mono">0x72</span><span class="chip-name">SLH-DSA-SHA2-128s</span><span class="chip-gas mono">60,000 gas</span></div>
+      </div>
+    </div></div>
+    <div class="chapter-copy">
+      <p class="kicker">BNB CHAIN IS MOVING</p>
+      <h2>BSC is adding native verifiers for both.</h2>
+      <p>A proposed post-quantum roadmap for BSC (<a href="https://github.com/bnb-chain/BEPs/pull/713">BEP-713</a>) starts with precompiles that verify these signatures cheaply. They're specified in the <a href="https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-736.md">BEP-736 draft</a> and implemented in <a href="https://github.com/bnb-chain/bsc/pull/3917">bnb-chain/bsc PR #3917</a>:</p>
+      <ul class="plain">
+        <li><code>0x71</code>: ML-DSA-44, 10,000 gas</li>
+        <li><code>0x72</code>: SLH-DSA-SHA2-128s, 60,000 gas</li>
+      </ul>
+      <p>BNB Chain also published an <a href="https://github.com/bnb-chain/erc4337-pqc-wallet-demo">ERC-4337 wallet demo</a> that uses them.</p>
+      <p class="footnote">PR #3917 is a draft, and the BEP-736 draft lists the verifiers at 0x101 and 0x102: addresses, gas and formats may still change. PQLane re-checks them every 15 minutes.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s5" class="chapter" data-section="5" data-scene="gap">
+  <div class="why-wrap chapter-grid">
+    <div class="chapter-vis"><div class="stage">
+      <div class="boxes" id="scene-gap" role="img" aria-label="Three grey boxes, each crossed out: your node, patched bundler, your gas">
+        <div class="box"><span class="box-mark" aria-hidden="true">✕</span>your node</div>
+        <div class="box"><span class="box-mark" aria-hidden="true">✕</span>patched bundler</div>
+        <div class="box"><span class="box-mark" aria-hidden="true">✕</span>your gas</div>
+      </div>
+    </div></div>
+    <div class="chapter-copy">
+      <p class="kicker">THE GAP</p>
+      <h2>The demo works. Running it is the hard part.</h2>
+      <p>To try it yourself you need three things nobody hosts:</p>
+      <ol class="needs">
+        <li>A BSC node built from the PR with the PtolemyPQ fork active</li>
+        <li>A bundler that accepts 0x71/0x72 operations. SLH-DSA operations are about 8.7 KB, over the usual 8,192-byte limit</li>
+        <li>Gas to fund every test</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="s6" class="chapter tall" data-section="6" data-scene="lane">
+  <div class="why-wrap chapter-grid">
+    <div class="chapter-vis"><div class="stage">
+      <div class="boxes ok" id="scene-fixed" aria-hidden="true">
+        <div class="box"><span class="box-mark">✓</span>node</div>
+        <div class="box"><span class="box-mark">✓</span>bundler</div>
+        <div class="box"><span class="box-mark">✓</span>gas</div>
+      </div>
+      <svg class="lane" id="scene-lane" viewBox="0 0 520 300" role="img" aria-label="The lane: your key, your smart account, the bundler, the precompile, verified">
+        <path id="lane-path" d="M40 60 H300 C360 60 360 150 300 150 H220 C160 150 160 240 220 240 H480" />
+        <path id="lane-done" d="M40 60 H300 C360 60 360 150 300 150 H220 C160 150 160 240 220 240 H480" />
+        <circle class="lane-glow" id="lane-glow" r="22" cx="-100" cy="-100" />
+        <g class="lane-node" data-node="0" data-tip="Your key: made in your browser, never leaves it"><circle cx="40" cy="60" r="9" /><text x="40" y="38">key</text></g>
+        <g class="lane-node" data-node="1" data-tip="Your smart account: an ERC-4337 account that checks a post-quantum signature"><circle cx="270" cy="60" r="9" /><text x="270" y="38">smart account</text></g>
+        <g class="lane-node" data-node="2" data-tip="The bundler: takes your operation, even over 8,192 bytes, and puts it on chain"><circle cx="250" cy="150" r="9" /><text x="250" y="128">bundler</text></g>
+        <g class="lane-node" data-node="3" data-tip="The precompile: 0x71 or 0x72 checks the signature inside the EVM"><circle cx="300" cy="240" r="9" /><text x="300" y="272">precompile</text></g>
+        <g class="lane-node" data-node="4" data-tip="Verified: the operation runs, and the board and explorer show it"><circle cx="480" cy="240" r="11" /><text x="480" y="272">✓</text></g>
+        <circle class="lane-dot" id="lane-dot" r="7" cx="40" cy="60" />
+      </svg>
+      <div class="lane-tip" id="lane-tip" hidden></div>
+    </div></div>
+    <div class="chapter-copy">
+      <p class="kicker">WHAT PQLANE DOES</p>
+      <h2>We run all three. You just sign.</h2>
+      <p>PQLane is a public devnet that runs PR #3917 with the precompiles live:</p>
+      <ul class="services">
+        <li data-node="3"><b>Public RPC</b>: read the chain, call contracts</li>
+        <li data-node="2"><b>PQ bundler</b>: accepts ML-DSA-44 and SLH-DSA UserOperations, including ones over 8,192 bytes</li>
+        <li data-node="1"><b>Paymaster</b>: pays gas for your first <span data-policy="opsPerAccountPerDay">5</span> operations per account per day</li>
+        <li data-node="0"><b>Faucet</b>: <span data-policy="faucetAmount">0.05</span> devnet tBNB per address per day</li>
+        <li data-node="4"><b>Explorer and board</b>: every operation and every precompile check, public</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="s7" class="chapter" data-section="7" data-scene="proof">
+  <div class="why-wrap chapter-grid">
+    <div class="chapter-vis"><div class="stage">
+      <div class="pills" id="scene-proof" role="img" aria-label="The 14 precompile checks from the latest run"></div>
+      <p class="stage-label" id="proof-label"></p>
+    </div></div>
+    <div class="chapter-copy">
+      <p class="kicker">DON'T TRUST, VERIFY</p>
+      <h2>Real operations, checked every 15 minutes.</h2>
+      <p class="offline" id="proof-offline" hidden></p>
+      <dl class="proof" id="proof">
+        <div><dt>Latest block</dt><dd class="mono" data-live="head">…</dd></div>
+        <div><dt>PQ accounts</dt><dd><span class="mono" data-live="accounts">…</span> <span class="muted">(ML-DSA <span class="mono" data-live="accountsMl">…</span>, SLH-DSA <span class="mono" data-live="accountsSlh">…</span>)</span></dd></div>
+        <div><dt>Sponsored operations</dt><dd><span class="mono" data-live="sponsoredOps">…</span> <span class="muted">success rate <span class="mono" data-live="successRate">…</span></span></dd></div>
+        <div><dt>Precompile checks</dt><dd><span class="mono" data-live="checks">…</span> <span class="muted">valid accepted, tampered rejected, wrong length rejected</span></dd></div>
+        <div><dt>Average gas per operation</dt><dd class="muted">ML-DSA <span class="mono" data-live="gasMl">…</span>, SLH-DSA <span class="mono" data-live="gasSlh">…</span></dd></div>
+        <div><dt>Average operation size</dt><dd class="muted">ML-DSA <span class="mono" data-live="sizeMl">…</span>, SLH-DSA <span class="mono" data-live="sizeSlh">…</span></dd></div>
+      </dl>
+      <p class="why-more"><a href="/board">See every check on the board →</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="s8" class="why-try" data-section="8">
+  <div class="why-wrap">
+    <h2>Send your first post-quantum transaction.</h2>
+    <p class="why-lede">Pick a scheme. Get devnet tBNB, create your smart account and send a sponsored transfer, in your browser or with one command.</p>
+    <div class="why-actions">
+      <a class="btn cta" href="/try?scheme=ml-dsa-44" data-event="why:try:try-ml">Try ML-DSA-44</a>
+      <a class="btn cta" href="/try?scheme=slh-dsa-sha2-128s" data-event="why:try:try-slh">Try SLH-DSA</a>
+    </div>
+    <div class="copyable" data-event="why:cli-copy"><pre>npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try ml-dsa-44</pre></div>
+    <p class="muted small">Needs Node.js 20.19 or later. Use <code>slh-dsa-sha2-128s</code> for the other scheme.</p>
+    <div class="builder">
+      <div class="copyable inline" data-event="why:builder-copy"><span class="b-label">RPC</span><pre><span class="lane-origin"></span>/rpc</pre></div>
+      <div class="copyable inline" data-event="why:builder-copy"><span class="b-label">Chain ID</span><pre data-live="chainId">…</pre></div>
+      <div class="copyable inline" data-event="why:builder-copy"><span class="b-label">Bundler</span><pre><span class="lane-origin"></span>/bundler</pre></div>
+      <div class="copyable inline" data-event="why:builder-copy"><span class="b-label">EntryPoint</span><pre data-live="entryPoint">0x4337084D9E255Ff0702461CF8895CE9E3b5Ff108</pre></div>
+      <div class="add-net">
+        <button class="btn ghost" type="button" id="add-network">Add network to wallet</button>
+        <p class="muted small" id="add-network-note">Read-only in a wallet: you'll see blocks and balances. Post-quantum accounts send through the bundler, not your wallet's key.</p>
+      </div>
+    </div>
+    <p class="who">For wallet teams, account-abstraction providers, dApp developers and auditors getting ready for post-quantum BSC.</p>
+  </div>
+</section>

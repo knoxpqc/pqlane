@@ -274,3 +274,4 @@ pre .c { color: #93a3b4; }
 .opbar .fill.slh { background: var(--slh); }
 .opbar .tick { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
 .opsize .num { text-align: right; font-variant-numeric: tabular-nums; }
+.hero-why { margin: 1rem 0 0; font-size: var(--t-1); }
