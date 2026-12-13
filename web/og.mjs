@@ -23,30 +23,37 @@ await page.evaluate(async () => {
   const ecdsa = t.r.slice(2).padStart(64, "0") + t.s.slice(2).padStart(64, "0") + v;
 
   document.head.insertAdjacentHTML("beforeend", `<style>
-    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #e9eef2; color: #1b2430; font-family: "Instrument Sans", system-ui, sans-serif; }
-    .card { display: grid; grid-template-columns: 470px 1fr; gap: 56px; padding: 60px 64px; box-sizing: border-box; height: 630px; }
+    html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #0b0e13; color: #ebe8e1; font-family: "Archivo", system-ui, sans-serif; }
+    .card { position: relative; display: grid; grid-template-columns: 500px 1fr; gap: 56px; padding: 58px 64px 54px; box-sizing: border-box; height: 630px;
+      background-image: linear-gradient(#1a2029 1px, transparent 1px), linear-gradient(90deg, #1a2029 1px, transparent 1px); background-size: 42px 42px; background-position: -1px -1px; }
+    .card::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 40%, rgba(11,14,19,0.2), #0b0e13 75%); pointer-events: none; }
+    .left, .bands { position: relative; z-index: 1; }
     .left { display: flex; flex-direction: column; }
-    .mark { font-weight: 700; font-size: 26px; letter-spacing: -0.01em; }
-    .mark span { color: #4a5866; font-weight: 500; }
-    h1 { font-size: 62px; line-height: 1.02; font-weight: 700; font-stretch: 85%; letter-spacing: -0.02em; margin: 44px 0 0; }
-    .sub { margin-top: auto; font-size: 21px; line-height: 1.4; color: #4a5866; }
-    .bands { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
-    .lab { display: flex; justify-content: space-between; font-size: 17px; font-weight: 600; margin-bottom: 7px; }
-    .lab b { font-weight: 700; }
-    .sw { display: inline-block; width: 11px; height: 11px; margin-right: 7px; vertical-align: 0; }
+    .mark { display: flex; align-items: center; gap: 12px; font-weight: 850; font-stretch: 125%; font-size: 26px; }
+    .mark span { color: #67707d; font-weight: 400; font-stretch: 100%; font-size: 18px; }
+    .mark svg { width: 26px; height: 26px; }
+    h1 { font-size: 52px; line-height: 0.98; font-weight: 850; font-stretch: 108%; letter-spacing: -0.02em; margin: 46px 0 0; }
+    h1 em { font-style: normal; color: #ff5b1f; }
+    .sub { margin-top: auto; font: 500 19px/1.45 "Plex Mono", monospace; color: #939aa6; }
+    .sub b { color: #ebe8e1; font-weight: 500; }
+    .bands { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+    .lab { display: flex; justify-content: space-between; font: 500 16px "Plex Mono", monospace; color: #939aa6; margin-bottom: 8px; }
+    .lab b { color: #ebe8e1; font-weight: 500; }
+    .sw { display: inline-block; width: 11px; height: 11px; margin-right: 9px; vertical-align: 0; }
     canvas { display: block; }
   </style>`);
+  const MARK = '<svg viewBox="0 0 16 16"><g fill="#939aa6"><rect x="1" y="1" width="3" height="3"/><rect x="6.5" y="1" width="3" height="3"/><rect x="12" y="1" width="3" height="3"/><rect x="1" y="6.5" width="3" height="3"/><rect x="12" y="6.5" width="3" height="3"/><rect x="1" y="12" width="3" height="3"/><rect x="6.5" y="12" width="3" height="3"/></g><rect x="6.5" y="6.5" width="3" height="3" fill="#ff5b1f"/><rect x="12" y="12" width="3" height="3" fill="#ff5b1f"/></svg>';
   document.body.innerHTML = `<div class="card">
     <div class="left">
-      <div class="mark">PQLane <span>devnet</span></div>
-      <h1>Send a <span style="white-space:nowrap">post-quantum</span> transaction on BNB Smart Chain</h1>
-      <p class="sub">ML-DSA-44 and SLH-DSA signatures, checked by BSC's new precompiles. Nothing to install; devnet tBNB has no value.</p>
+      <div class="mark">${MARK}PQLane <span>devnet</span></div>
+      <h1>Post-quantum transactions on BNB Smart Chain. <em>Live.</em></h1>
+      <p class="sub"><b>pqlane.xyz</b><br>ML-DSA-44 at 0x71 · SLH-DSA at 0x72<br>Devnet tBNB has no value.</p>
     </div>
     <div class="bands" id="bands"></div>
   </div>`;
-  const W = 546, P = 4.2, cols = Math.floor(W / P);
+  const W = 520, P = 4.4, cols = Math.floor(W / P);
   const bands = [
-    ["ECDSA", "#8a96a3", ecdsa], ["ML-DSA-44", "#2f5dff", ml.pq], ["SLH-DSA-SHA2-128s", "#b4237a", slh.pq],
+    ["ECDSA", "#7b8491", ecdsa], ["ML-DSA-44", "#8fb2ff", ml.pq], ["SLH-DSA-SHA2-128s", "#c8a6ff", slh.pq],
   ];
   for (const [label, color, hex] of bands) {
     const n = hex.length / 2, rows = Math.ceil(n / cols);
@@ -56,7 +63,7 @@ await page.evaluate(async () => {
     c.width = W; c.height = Math.ceil(rows * P);
     const g = c.getContext("2d");
     for (let i = 0; i < n; i++) {
-      g.globalAlpha = 0.15 + 0.85 * (parseInt(hex.substr(i * 2, 2), 16) / 255);
+      g.globalAlpha = 0.18 + 0.82 * (parseInt(hex.substr(i * 2, 2), 16) / 255);
       g.fillStyle = color;
       g.fillRect((i % cols) * P, Math.floor(i / cols) * P, P - 0.8, P - 0.8);
     }
