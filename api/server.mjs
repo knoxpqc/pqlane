@@ -76,7 +76,7 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS sp_sender_day ON sponsorships(sender, day);
   CREATE INDEX IF NOT EXISTS sp_ip_day ON sponsorships(ip, day);
 `);
-const EVENT_NAME = /^(nav:try|land:(section:[1-9]|try:(hero|ml|slh|end)|cli-copy|add-network|builder-copy))$/;
+const EVENT_NAME = /^(nav:try|land:(section:[1-9]|try:(hero|ml|slh|end)|board:(hero|proof)|cli-copy|add-network|builder-copy))$/;
 const kvGet = (k) => db.prepare("SELECT v FROM kv WHERE k = ?").get(k)?.v;
 const kvSet = (k, v) => db.prepare("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(k, String(v));
 

@@ -1,72 +1,231 @@
 title: PQLane: post-quantum transactions on a BSC devnet
 nav: home
+theme: landing
+style: /css/landing.css
 script: /js/home.js
 ---
-<section class="hero hero-field">
-  <div class="wrap">
-    <div class="hero-head">
-      <h1>Send a <span class="nowrap">post-quantum</span> transaction on BNB Smart Chain</h1>
-      <div>
-        <p class="lede">PQLane is a public devnet with BSC's ML-DSA-44 and SLH-DSA signature precompiles switched on, a bundler that accepts their large operations, and a paymaster that pays the gas. There's no node to run and nothing to install.</p>
-        <div class="actions">
-          <a class="btn" href="/try">Try it in your browser</a>
-          <a class="btn secondary" href="/docs">Read the docs</a>
-        </div>
-        <p class="hero-why"><a href="/why">Why post-quantum? →</a></p>
+<div class="scene" aria-hidden="true">
+  <canvas id="scene" class="scene-canvas"></canvas>
+  <div class="scene-labels" id="scene-labels">
+    <span class="sl sl-curve" data-anchor="curve">y² = x³ + 7 <i>secp256k1, over the reals</i></span>
+    <span class="sl sl-lat" data-anchor="lat-ml">Module lattice <i>ML-DSA</i></span>
+    <span class="sl sl-lat" data-anchor="lat-slh">Hash hypertree <i>SLH-DSA</i></span>
+    <span class="sl sl-core ml" data-anchor="core-ml">0x71 <i>ML-DSA-44 · 10,000 gas</i></span>
+    <span class="sl sl-core slh" data-anchor="core-slh">0x72 <i>SLH-DSA-SHA2-128s · 60,000 gas</i></span>
+    <span class="sl sl-st" data-anchor="st-0">RPC <i>/rpc</i></span>
+    <span class="sl sl-st" data-anchor="st-1">Bundler <i>ops over 8,192 B</i></span>
+    <span class="sl sl-st" data-anchor="st-2">Paymaster <i><b data-policy="opsPerAccountPerDay">5</b> ops / account / day</i></span>
+    <span class="sl sl-st" data-anchor="st-3">Faucet <i><b data-policy="faucetAmount">0.05</b> tBNB / day</i></span>
+    <span class="sl sl-st" data-anchor="st-4">Explorer + board <i>checked every 15 min</i></span>
+  </div>
+</div>
+
+<nav class="rail" aria-label="Sections of this page">
+  <ol>
+    <li><a href="#s1" data-rail="1"><span class="rail-n">01</span><span class="rail-t">Live</span></a></li>
+    <li><a href="#s2" data-rail="2"><span class="rail-n">02</span><span class="rail-t">The break</span></a></li>
+    <li><a href="#s3" data-rail="3"><span class="rail-n">03</span><span class="rail-t">The lattice</span></a></li>
+    <li><a href="#s4" data-rail="4"><span class="rail-n">04</span><span class="rail-t">Verifiers</span></a></li>
+    <li><a href="#s5" data-rail="5"><span class="rail-n">05</span><span class="rail-t">The lane</span></a></li>
+    <li><a href="#s6" data-rail="6"><span class="rail-n">06</span><span class="rail-t">Proof</span></a></li>
+    <li><a href="#s7" data-rail="7"><span class="rail-n">07</span><span class="rail-t">Start</span></a></li>
+  </ol>
+</nav>
+
+<section class="stage stage-hero" id="s1" data-stage="1" aria-labelledby="h-hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 id="h-hero">Post-quantum transactions on BNB Smart Chain. <span class="hero-live">Live today.</span></h1>
+      <p class="lede">PQLane is a public BSC devnet running the ML-DSA-44 and SLH-DSA signature precompiles, with the bundler, paymaster and faucet already in place. Generate a key in your browser and send a sponsored transaction in about a minute.</p>
+      <div class="actions">
+        <a class="btn large" href="/try" data-event="land:try:hero">Send a post-quantum transaction</a>
+        <a class="btn large secondary" href="/board" data-event="land:board:hero">Open the live board</a>
       </div>
+      <p class="hero-spec label">Chain ID <span data-cfg="chainId">714</span> · bnb-chain/bsc PR #3917 · FIPS 204 + FIPS 205 · nothing to install</p>
     </div>
-    <figure class="sigfield">
-      <figcaption class="sigfield-head">The latest signatures on this chain, one square per byte</figcaption>
-      <div id="field"></div>
-      <p class="sigfield-foot" id="field-foot">Loading signatures from the chain…</p>
-    </figure>
-  </div>
-</section>
 
-<section aria-labelledby="live-h">
-  <div class="wrap">
-    <h2 id="live-h" class="visually-hidden">Live numbers</h2>
-    <dl class="stats">
-      <div class="stat"><dt>Latest block</dt><dd id="s-head">…</dd></div>
-      <div class="stat"><dt>PQ accounts created</dt><dd id="s-accounts">…</dd></div>
-      <div class="stat"><dt>Sponsored operations</dt><dd id="s-ops">…</dd></div>
-      <div class="stat"><dt>Precompile checks passing</dt><dd id="s-conf">…</dd></div>
-    </dl>
-    <p class="muted after-stats"><a href="/board">See every check, gas figure and operation on the board</a></p>
-  </div>
-</section>
-
-<section aria-labelledby="what-h">
-  <div class="wrap grid-2">
-    <div class="measure">
-      <h2 id="what-h">What's on the lane</h2>
-      <p>BNB Chain's post-quantum wallet demo only runs against a node you build yourself, with a bundler you patch and gas you fund. PQLane runs those pieces for you, so a builder can go straight to the wallet.</p>
-      <p class="muted">Everything runs the open PR that adds the precompiles, so addresses, gas and input formats may still change. The board checks them every 15 minutes.</p>
-    </div>
-    <div class="panel">
-      <table>
-        <caption class="visually-hidden">Services</caption>
+    <aside class="quote" aria-labelledby="q-title">
+      <div class="quote-head">
+        <h2 id="q-title" class="quote-title"><span class="quote-dot" id="q-dot" aria-hidden="true"></span>pqlane devnet</h2>
+        <span class="quote-state" id="q-state">connecting</span>
+      </div>
+      <div class="quote-block">
+        <p class="label">Latest block</p>
+        <p class="quote-big num" id="q-head" aria-live="off">…</p>
+        <p class="quote-sub num" id="q-age">&nbsp;</p>
+        <canvas class="quote-spark" id="q-spark" width="320" height="44" role="img" aria-label="Blocks produced per 2 seconds, sampled live in this tab"></canvas>
+        <p class="quote-sparkcap label">Blocks per 2 s, sampled live in this tab</p>
+      </div>
+      <dl class="quote-rows">
+        <div><dt>PQ accounts</dt><dd class="num" id="q-acc">…</dd></div>
+        <div><dt>Sponsored ops</dt><dd class="num" id="q-ops">…</dd></div>
+        <div><dt>Success rate</dt><dd class="num" id="q-rate">…</dd></div>
+        <div><dt>Precompile checks</dt><dd class="num" id="q-checks">…</dd></div>
+      </dl>
+      <table class="quote-pair">
+        <caption class="visually-hidden">Averages by scheme</caption>
+        <thead><tr><th scope="col">Average</th><th scope="col" class="num"><span class="dot ml" aria-hidden="true"></span>ML-DSA</th><th scope="col" class="num"><span class="dot slh" aria-hidden="true"></span>SLH-DSA</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Public RPC</th><td>Read the chain and call contracts. <code>/rpc</code></td></tr>
-          <tr><th scope="row">Bundler</th><td>Accepts ML-DSA-44 and SLH-DSA UserOperations, including ones over 8,192 bytes. <code>/bundler</code></td></tr>
-          <tr><th scope="row">Paymaster</th><td>Pays the gas for your first 5 operations per account each day. <code>/paymaster</code></td></tr>
-          <tr><th scope="row">Faucet</th><td>0.05 tBNB per address per day, up to 6 addresses per network, so your account has something to send. <code>/faucet</code></td></tr>
-          <tr><th scope="row">Precompiles</th><td>ML-DSA-44 at <code>0x71</code>, SLH-DSA-SHA2-128s at <code>0x72</code></td></tr>
+          <tr><th scope="row">Gas per op</th><td class="num" id="q-gas-ml">…</td><td class="num" id="q-gas-slh">…</td></tr>
+          <tr><th scope="row">Op size</th><td class="num" id="q-size-ml">…</td><td class="num" id="q-size-slh">…</td></tr>
         </tbody>
       </table>
+      <p class="quote-foot label"><a href="/api/status">/api/status</a> <span id="q-foot">· refreshed every 6 s</span></p>
+    </aside>
+  </div>
+</section>
+
+<section class="stage stage-break" id="s2" data-stage="2" aria-labelledby="h-break">
+  <div class="wrap stage-grid">
+    <div class="stage-copy">
+      <h2 id="h-break">Every BSC wallet rests on one curve.</h2>
+      <p class="stage-lede">Each BSC account signs with ECDSA on secp256k1, the curve y² = x³ + 7. Its safety rests on one assumption: nobody can work backwards from a public key to the private key.</p>
+      <p>A large enough quantum computer running Shor's algorithm could. And every address that has sent a transaction has already revealed its public key on chain.</p>
+      <p class="muted">Nobody knows when such a machine will exist. Moving a chain, its wallets and its tooling to new signatures takes years, so the work starts before it's needed.</p>
+      <dl class="spec">
+        <div><dt>Scheme</dt><dd>ECDSA, secp256k1</dd></div>
+        <div><dt>Signature</dt><dd class="num">65 bytes</dd></div>
+        <div><dt>Public key</dt><dd>Recoverable from any signed transaction</dd></div>
+      </dl>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="cli-h">
-  <div class="wrap grid-2">
-    <div class="measure">
-      <h2 id="cli-h">Prefer the terminal?</h2>
-      <p>One command creates a key, gets devnet tBNB, deploys your account and sends a sponsored transfer. It needs Node.js 20.19 or later.</p>
+<section class="stage stage-lattice" id="s3" data-stage="3" aria-labelledby="h-lattice">
+  <div class="wrap stage-grid">
+    <div class="stage-copy">
+      <h2 id="h-lattice">The replacements are bigger. Much bigger.</h2>
+      <p class="stage-lede">NIST has standardised two signature schemes built to resist quantum computers: ML-DSA (FIPS 204) on module lattices, SLH-DSA (FIPS 205) on hash functions in a hypertree. The price is size.</p>
+      <figure class="sizes panel">
+        <figcaption class="sizes-head"><span>Signature fields from this chain, one cell per byte</span><span class="label" id="sizes-src">loading…</span></figcaption>
+        <canvas id="sizes" class="sizes-canvas" role="img" aria-label="ECDSA: 65 bytes. ML-DSA-44: 3,732 bytes. SLH-DSA-SHA2-128s: 7,888 bytes. One cell per byte, to scale."></canvas>
+        <ul class="sizes-key">
+          <li><span class="dot ecdsa" aria-hidden="true"></span>ECDSA <b class="num">65 B</b></li>
+          <li><span class="dot ml" aria-hidden="true"></span>ML-DSA-44 <b class="num">3,732 B</b> <span class="dim num">57×</span></li>
+          <li><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s <b class="num">7,888 B</b> <span class="dim num">121×</span></li>
+        </ul>
+        <p class="sizes-note">Drawn to scale. Post-quantum fields carry the public key: 2,420 + 1,312 B for ML-DSA-44, 7,856 + 32 B for SLH-DSA.</p>
+      </figure>
     </div>
-    <div>
-      <div class="copyable"><pre id="cli-cmd"><span class="c"># ML-DSA-44; use slh-dsa-sha2-128s for the other scheme</span>
-npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try ml-dsa-44</pre></div>
+  </div>
+</section>
+
+<section class="stage stage-verify" id="s4" data-stage="4" aria-labelledby="h-verify">
+  <div class="wrap stage-grid">
+    <div class="stage-copy">
+      <h2 id="h-verify">BSC is adding verifiers for both.</h2>
+      <p class="stage-lede">bnb-chain/bsc PR #3917, still a draft, adds two precompiled contracts that check these signatures natively. A smart account can verify a post-quantum signature for a fixed gas cost.</p>
+      <table class="spec-table">
+        <caption class="visually-hidden">Post-quantum precompiles in PR #3917</caption>
+        <thead><tr><th scope="col">Address</th><th scope="col">Scheme</th><th scope="col">Standard</th><th scope="col" class="num">Gas</th></tr></thead>
+        <tbody>
+          <tr><td class="num addr">0x71</td><td><span class="dot ml" aria-hidden="true"></span>ML-DSA-44</td><td>FIPS 204</td><td class="num">10,000</td></tr>
+          <tr><td class="num addr">0x72</td><td><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s</td><td>FIPS 205</td><td class="num">60,000</td></tr>
+        </tbody>
+      </table>
+      <p class="muted small">The <a href="https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-736.md">BEP-736 draft</a> lists the same verifiers at 0x101 and 0x102; the PR uses 0x71 and 0x72, and so does PQLane. BEP-713, a post-quantum migration roadmap for BSC, is a proposal and has not been adopted.</p>
+    </div>
+  </div>
+</section>
+
+<section class="stage stage-lane" id="s5" data-stage="5" aria-labelledby="h-lane">
+  <div class="wrap stage-grid">
+    <div class="stage-copy">
+      <h2 id="h-lane">We run the whole lane. You just sign.</h2>
+      <p class="stage-lede">A precompile alone doesn't get a transaction into a block. Post-quantum operations are too big for a standard bundler, and a new account has no gas. PQLane runs every piece in between.</p>
+      <ol class="stations">
+        <li><span class="st-n num">01</span><div><h3>RPC</h3><p>Public JSON-RPC for chain <span data-cfg="chainId">714</span>.</p></div></li>
+        <li><span class="st-n num">02</span><div><h3>Bundler</h3><p>ERC-4337. Accepts operations over 8,192 bytes; an SLH-DSA transfer is about 8.6 KB.</p></div></li>
+        <li><span class="st-n num">03</span><div><h3>Paymaster</h3><p>Pays the gas for <span data-policy="opsPerAccountPerDay">5</span> operations per account per day.</p></div></li>
+        <li><span class="st-n num">04</span><div><h3>Faucet</h3><p><span data-policy="faucetAmount">0.05</span> devnet tBNB per address per day.</p></div></li>
+        <li><span class="st-n num">05</span><div><h3>Explorer and board</h3><p>Every operation decoded; the precompiles re-checked every 15 minutes.</p></div></li>
+      </ol>
+      <p class="lane-cap label" id="lane-cap">In the lane: the latest real operations, area by bytes. <span class="k"><span class="dot ml" aria-hidden="true"></span>ML-DSA-44</span> <span class="k"><span class="dot slh" aria-hidden="true"></span>SLH-DSA</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="stage stage-proof" id="s6" data-stage="6" aria-labelledby="h-proof">
+  <div class="wrap">
+    <div class="proof-head">
+      <h2 id="h-proof">Checked every 15 minutes. In public.</h2>
+      <p class="stage-lede">The board calls both precompiles on this chain with valid, tampered and malformed inputs, and records every operation that goes through the lane.</p>
+    </div>
+    <p class="offline" id="proof-offline" role="status" hidden></p>
+    <dl class="proof-stats" id="proof-stats">
+      <div><dt>Latest block</dt><dd class="num" data-live="head">…</dd></div>
+      <div><dt>PQ accounts</dt><dd class="num" data-live="accounts">…</dd><dd class="sub num" data-live="accountsSplit">&nbsp;</dd></div>
+      <div><dt>Sponsored operations</dt><dd class="num" data-live="sponsoredOps">…</dd><dd class="sub num" data-live="ops24h">&nbsp;</dd></div>
+      <div><dt>Success rate</dt><dd class="num" data-live="successRate">…</dd><dd class="sub num" data-live="okOf">&nbsp;</dd></div>
+    </dl>
+    <div class="proof-grid">
+      <div class="panel">
+        <div class="panel-head"><h3>Precompile checks</h3><span id="checks-meta">…</span></div>
+        <ul class="matrix" id="matrix" aria-label="Precompile check results"></ul>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Latest operations</h3><a href="/explorer">Explorer</a></div>
+        <div class="table-scroll">
+          <table class="trades">
+            <caption class="visually-hidden">The 8 latest post-quantum operations</caption>
+            <thead><tr><th scope="col">Scheme</th><th scope="col">Type</th><th scope="col" class="num">Gas</th><th scope="col" class="num">Bytes</th><th scope="col" class="num">Block</th><th scope="col" class="num">Age</th><th scope="col">Operation</th></tr></thead>
+            <tbody id="trades"><tr><td colspan="7" class="muted">Loading operations…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="proof-more"><a class="btn secondary" href="/board" data-event="land:board:proof">Every check, gas figure and operation on the board</a></p>
+  </div>
+</section>
+
+<section class="stage stage-start" id="s7" data-stage="7" aria-labelledby="h-start">
+  <div class="wrap">
+    <div class="start-head">
+      <h2 id="h-start">Send one now.</h2>
+      <p class="stage-lede">Pick a scheme. Your browser generates the key, the faucet funds it and the paymaster covers the gas. About a minute, end to end.</p>
+    </div>
+    <div class="start-try">
+      <a class="try-big ml" href="/try?scheme=ml-dsa-44" data-event="land:try:ml">
+        <span class="try-k">Try ML-DSA-44</span>
+        <span class="try-d">Lattice-based, FIPS 204. 3,732-byte signature field, 10,000 gas to verify.</span>
+        <span class="try-go" aria-hidden="true">→</span>
+      </a>
+      <a class="try-big slh" href="/try?scheme=slh-dsa-sha2-128s" data-event="land:try:slh">
+        <span class="try-k">Try SLH-DSA</span>
+        <span class="try-d">Hash-based, FIPS 205. 7,888-byte signature field, 60,000 gas to verify.</span>
+        <span class="try-go" aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="start-grid">
+      <div class="panel start-cli">
+        <div class="panel-head"><h3>From a terminal</h3><span>Node.js 20.19+</span></div>
+        <div class="panel-body">
+          <div class="copyable" data-event="land:cli-copy"><pre>npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try ml-dsa-44</pre></div>
+          <p class="muted small">Creates a key, gets devnet tBNB, deploys your account and sends a sponsored transfer. Use <code>slh-dsa-sha2-128s</code> for the other scheme.</p>
+        </div>
+      </div>
+      <div class="panel start-build">
+        <div class="panel-head"><h3>For builders</h3><a href="/docs">Docs</a></div>
+        <dl class="build-rows">
+          <div><dt>RPC</dt><dd><code class="hex" data-copy-src><span class="lane-origin"></span>/rpc</code></dd><dd><button class="btn small secondary" type="button" data-copy>Copy</button></dd></div>
+          <div><dt>Chain ID</dt><dd><code class="hex" data-copy-src data-cfg="chainId">714</code></dd><dd><button class="btn small secondary" type="button" data-copy>Copy</button></dd></div>
+          <div><dt>Bundler</dt><dd><code class="hex" data-copy-src><span class="lane-origin"></span>/bundler</code></dd><dd><button class="btn small secondary" type="button" data-copy>Copy</button></dd></div>
+          <div><dt>EntryPoint</dt><dd><code class="hex" data-copy-src data-cfg="entryPoint">…</code></dd><dd><button class="btn small secondary" type="button" data-copy>Copy</button></dd></div>
+        </dl>
+        <div class="panel-body add-net">
+          <button class="btn secondary" type="button" id="add-network" data-event="land:add-network">Add network to wallet</button>
+          <p class="muted small" id="add-network-note">Adds the devnet to a browser wallet so you can read balances. It's read-only there: post-quantum accounts send through the bundler, not your wallet's keys.</p>
+        </div>
+      </div>
+    </div>
+    <div class="who">
+      <h3 class="who-h">Who it's for</h3>
+      <ul class="who-list">
+        <li><b>Wallet teams</b><span>Prototype post-quantum signing and account flows against real verifiers.</span></li>
+        <li><b>AA providers</b><span>Run 4.4–8.6 KB operations through a bundler and paymaster that accept them.</span></li>
+        <li><b>dApp developers</b><span>See how your contracts behave when the caller is a post-quantum smart account.</span></li>
+        <li><b>Auditors</b><span>Probe the precompiles directly. The 14 checks and their inputs are public.</span></li>
+      </ul>
     </div>
   </div>
 </section>
