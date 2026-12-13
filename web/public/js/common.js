@@ -69,18 +69,16 @@ export function drawBytes(canvas, hex, color, cols) {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
   for (let i = 0; i < cols * rows; i++) {
     const v = i < n ? parseInt(bytes.slice(i * 2, i * 2 + 2), 16) : -1;
-    const a = v < 0 ? 0 : 0.12 + (v / 255) * 0.88;
-    img.data[i * 4] = Math.round(255 - (255 - r) * a);
-    img.data[i * 4 + 1] = Math.round(255 - (255 - g) * a);
-    img.data[i * 4 + 2] = Math.round(255 - (255 - b) * a);
-    img.data[i * 4 + 3] = v < 0 ? 0 : 255;
+    const a = v < 0 ? 0 : 0.16 + (v / 255) * 0.84;
+    img.data[i * 4] = r; img.data[i * 4 + 1] = g; img.data[i * 4 + 2] = b;
+    img.data[i * 4 + 3] = Math.round(a * 255);
   }
   ctx.putImageData(img, 0, 0);
   return { n, rows };
 }
 
 // ---------- byte field: one square per byte, the same scale on every page ----------
-export const COLORS = { ecdsa: "#8a96a3", ml: "#2f5dff", slh: "#b4237a" };
+export const COLORS = { ecdsa: "#7b8491", ml: "#8fb2ff", slh: "#c8a6ff" };
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const hexBytes = (hex) => { const h = hex.startsWith("0x") ? hex.slice(2) : hex; const b = new Uint8Array(h.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16); return b; };
 
@@ -131,8 +129,8 @@ export function byteField(root, bands, { rate = 9000, animate = true } = {}) {
       const [r, g, b] = [1, 3, 5].map((k) => parseInt(COLORS[it.kind].slice(k, k + 2), 16));
       const s = (pitch - gap) * dpr;
       for (let i = 0; i < shown; i++) {
-        const a = 0.14 + (it.bytes[i] / 255) * 0.86;
-        ctx.fillStyle = `rgb(${Math.round(255 - (255 - r) * a)},${Math.round(255 - (255 - g) * a)},${Math.round(255 - (255 - b) * a)})`;
+        const a = 0.16 + (it.bytes[i] / 255) * 0.84;
+        ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
         ctx.fillRect((i % cols) * pitch * dpr, Math.floor(i / cols) * pitch * dpr, s, s);
       }
     }
@@ -209,4 +207,52 @@ if (!window.__pqlaneBanner) {
   window.__pqlaneBanner = true;
   laneBanner();
   setInterval(laneBanner, 30_000);
+}
+
+// ---------- live tape under the header: latest operations, like a trade tape ----------
+const schemeShort = (s) => ({ "ml-dsa-44": "ML-DSA-44", "slh-dsa-sha2-128s": "SLH-DSA" })[s] ?? s;
+const sinceText = (t) => { const s = Math.max(0, Math.floor(Date.now() / 1000 - t)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.floor(s / 60)}m ago` : s < 86400 ? `${Math.floor(s / 3600)}h ago` : `${Math.floor(s / 86400)}d ago`; };
+let tapeKey = "";
+async function tape() {
+  const run = document.getElementById("tape-run");
+  if (!run) return;
+  const [ops, st] = await Promise.all([getJson("/api/ops?limit=24").catch(() => null), getJson("/api/health").catch(() => null)]);
+  if (st?.head) document.getElementById("tape-block").textContent = `#${Number(st.head).toLocaleString("en-US")}`;
+  if (!Array.isArray(ops)) { if (!tapeKey) run.replaceChildren(el("span", { class: "tape-empty" }, "Operations will show here when the board is back.")); return; }
+  if (!ops.length) { run.replaceChildren(el("span", { class: "tape-empty" }, "No operations yet. Send the first one from Try it.")); return; }
+  const key = ops.map((o) => o.user_op_hash).join();
+  const item = (o) => el("a", { class: "tape-item", href: `/explorer?q=${o.user_op_hash}`, tabindex: "-1" },
+    el("span", { class: `dot ${schemeClass(o.scheme)}` }),
+    el("span", { class: "k" }, schemeShort(o.scheme)),
+    o.created ? "account created" : "transfer",
+    el("span", {}, `${fmt(o.actual_gas_used)} gas`),
+    el("span", {}, `${fmt(o.packed_bytes)} B`),
+    el("span", { class: o.success ? "ok" : "bad" }, o.success ? "✓ ok" : "✕ failed"),
+    el("span", {}, `#${fmt(o.block)}`),
+    el("span", { class: "tape-age", "data-t": String(o.block_time) }, sinceText(o.block_time)));
+  if (key !== tapeKey) {
+    tapeKey = key;
+    // two copies so the loop is seamless; the second copy is hidden from assistive tech
+    const a = el("div", { class: "tape-set" }, ...ops.map(item));
+    const b = el("div", { class: "tape-set", "aria-hidden": "true" }, ...ops.map(item));
+    a.style.display = b.style.display = "flex";
+    run.replaceChildren(a, b);
+    run.style.setProperty("--tape-dur", `${Math.max(40, ops.length * 4.5)}s`);
+  } else for (const n of run.querySelectorAll(".tape-age")) n.textContent = sinceText(Number(n.dataset.t));
+}
+if (!window.__pqlaneTape) {
+  window.__pqlaneTape = true;
+  tape();
+  setInterval(() => { if (document.visibilityState === "visible") tape(); }, 15_000);
+}
+
+// ---------- anonymous counts: elements with data-event post their name once per click ----------
+if (!window.__pqlaneEvents) {
+  window.__pqlaneEvents = true;
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-event]");
+    if (!t) return;
+    if (t.classList.contains("copyable") && !e.target.closest(".copy-btn")) return;
+    try { navigator.sendBeacon("/api/event", t.dataset.event); } catch {}
+  });
 }
