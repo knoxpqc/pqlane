@@ -30,7 +30,7 @@ SHELL = """<!doctype html>
 </head>
 <body>
 <a class="visually-hidden" href="#main">Skip to content</a>
-<div class="ribbon" role="note"><div class="wrap">Independent devnet. Coins have no value and the chain may reset. Never send mainnet BNB or tokens to PQLane addresses. Not affiliated with BNB Chain.</div></div>
+<div class="ribbon" role="note"><div class="wrap">Independent devnet. Devnet tBNB has no value and the chain may reset. Never send mainnet BNB or tokens to devnet addresses. Not affiliated with BNB Chain.</div></div>
 <header class="site-head"><div class="wrap">
 <a class="wordmark" href="/">PQLane <span>devnet</span></a>
 <nav class="site-nav" aria-label="Main">{nav}</nav>

@@ -40,7 +40,7 @@ await page.evaluate(async () => {
     <div class="left">
       <div class="mark">PQLane <span>devnet</span></div>
       <h1>Send a <span style="white-space:nowrap">post-quantum</span> transaction on BNB Smart Chain</h1>
-      <p class="sub">ML-DSA-44 and SLH-DSA signatures, checked by BSC's new precompiles. Nothing to install; devnet coins have no value.</p>
+      <p class="sub">ML-DSA-44 and SLH-DSA signatures, checked by BSC's new precompiles. Nothing to install; devnet tBNB has no value.</p>
     </div>
     <div class="bands" id="bands"></div>
   </div>`;
