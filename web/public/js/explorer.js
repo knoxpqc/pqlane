@@ -56,10 +56,17 @@ async function lookup(q) {
       el("h3", {}, "Received through PQLane"),
       received.length ? inTable : el("p", { class: "muted" }, "Nothing from the faucet or from PQ account transfers."));
   }
-  const op = await getJson(`/api/op?hash=${q}`).catch(() => null);
-  const txHash = op ? op.tx_hash : q;
-  const [tx, receipt] = await Promise.all([rpc("eth_getTransactionByHash", [txHash]), rpc("eth_getTransactionReceipt", [txHash])]);
-  if (!op && !tx) return show("Nothing found", el("p", {}, "No operation or transaction with that hash on PQLane. If you just sent it, wait a few seconds and try again."));
+  // A just-sent operation takes a few seconds to be indexed: keep checking for up to 20 s.
+  let op, tx, receipt;
+  for (let tries = 0; ; tries++) {
+    op = await getJson(`/api/op?hash=${q}`).catch(() => null);
+    const txHash = op ? op.tx_hash : q;
+    [tx, receipt] = await Promise.all([rpc("eth_getTransactionByHash", [txHash]), rpc("eth_getTransactionReceipt", [txHash])]);
+    if (op || tx || tries >= 13) break;
+    if (tries === 0) result.replaceChildren(el("p", { class: "muted" }, "Looking it up… a new operation takes a few seconds to appear here."));
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  if (!op && !tx) return show("Nothing found", el("p", {}, "No operation or transaction with that hash on PQLane. Check the hash; if you sent it in the last minute, try again shortly."));
   const nodes = [];
   if (op) {
     nodes.push(el("h3", {}, "UserOperation"), kv([
