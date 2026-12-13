@@ -1,85 +1,93 @@
 title: PQLane board: precompile checks, gas and operations
+description: Live board for the PQLane devnet: the latest block, the 14 precompile checks for ML-DSA-44 at 0x71 and SLH-DSA at 0x72, signature and operation sizes, gas by scheme and the latest post-quantum operations.
 nav: board
 script: /js/board.js
+style: /css/board.css
 ---
-<section class="hero">
+<header class="page-head term-head">
+  <div class="wrap term-head-grid">
+    <div>
+      <h1>Board</h1>
+      <p class="lede">Live results from the PQLane devnet. The precompile checks run every 15 minutes against the chain itself; operations appear as soon as they're in a block.</p>
+    </div>
+    <p class="feed-state" id="feed-state" data-state="loading"><span class="feed-dot" aria-hidden="true"></span><span id="feed-text">Connecting…</span></p>
+  </div>
+</header>
+
+<section class="term-sec kpi-sec" aria-label="Devnet at a glance">
   <div class="wrap">
-    <h1>Board</h1>
-    <p class="lede measure">Live results from the PQLane devnet. The precompile checks run every 15 minutes against the chain itself; operations appear as soon as they're in a block.</p>
-    <dl class="stats" aria-live="polite">
-      <div class="stat"><dt>Latest block</dt><dd id="b-head">…</dd></div>
-      <div class="stat"><dt>Last block</dt><dd id="b-age">…</dd></div>
-      <div class="stat"><dt>Bundler</dt><dd id="b-bundler">…</dd></div>
-      <div class="stat"><dt>Open alerts</dt><dd id="b-alerts">…</dd></div>
+    <dl class="kpis" aria-live="polite">
+      <div class="kpi"><dt>Latest block</dt><dd><span class="kpi-v num" id="b-head">…</span></dd><dd class="kpi-sub" id="b-chain">Chain 714</dd></div>
+      <div class="kpi"><dt>Last block</dt><dd><span class="kpi-v num" id="b-age">…</span></dd><dd class="kpi-sub" id="b-age-sub">since the last block</dd></div>
+      <div class="kpi"><dt>Bundler</dt><dd><span class="kpi-v" id="b-bundler">…</span></dd><dd class="kpi-sub" id="b-pending">Pending operations</dd></div>
+      <div class="kpi"><dt>Open alerts</dt><dd><span class="kpi-v num" id="b-alerts">…</span></dd><dd class="kpi-sub" id="b-alerts-sub">Checked every 6 s</dd></div>
+      <div class="kpi"><dt>PQ accounts</dt><dd><span class="kpi-v num" id="b-accounts">…</span></dd><dd class="kpi-sub" id="b-accounts-sub">…</dd></div>
+      <div class="kpi"><dt>Operations, 24 h</dt><dd><span class="kpi-v num" id="b-ops24">…</span></dd><dd class="kpi-sub" id="b-ops24-sub">…</dd></div>
+      <div class="kpi"><dt>Success rate</dt><dd><span class="kpi-v num" id="b-success">…</span></dd><dd class="kpi-sub" id="b-success-sub">…</dd></div>
     </dl>
-    <div id="alert-list"></div>
+    <div id="alert-list" class="alert-list"></div>
   </div>
 </section>
 
-<section aria-labelledby="conf-h">
+<section class="term-sec" aria-labelledby="conf-h">
   <div class="wrap">
-    <h2 id="conf-h">Precompile checks</h2>
-    <p class="muted measure" id="conf-meta">Loading…</p>
-    <div class="checkgrid" id="conf-grid"></div>
-    <details class="checks-detail">
-    <summary>Every check with its input size, expected result and gas</summary>
-    <div class="panel table-scroll">
-      <table>
-        <thead><tr><th>Check</th><th>Address</th><th class="num">Input</th><th>Expected</th><th>Result</th><th class="num">Gas</th></tr></thead>
-        <tbody id="conf-body"></tbody>
-      </table>
+    <div class="sec-head">
+      <h2 id="conf-h">Precompile checks</h2>
+      <p class="sec-note">14 calls to <code>0x71</code> and <code>0x72</code>, re-run every 15 minutes. Open a check for its input, expected result and gas.</p>
     </div>
-    </details>
-  </div>
-</section>
-
-<section aria-labelledby="fork-h">
-  <div class="wrap grid-2">
-    <div class="measure">
-      <h2 id="fork-h">Before and after the fork</h2>
-      <p>Before PtolemyPQ activates, <code>0x71</code> and <code>0x72</code> are empty accounts and return nothing. After it, they return a 32-byte true or false. Gas is measured inside the EVM around the call, because a plain transaction this large is priced by its calldata, not by the precompile.</p>
-    </div>
-    <div class="panel table-scroll">
-      <table>
-        <thead><tr><th>Valid input to</th><th>Before</th><th>After</th><th class="num">Gas after</th></tr></thead>
-        <tbody id="fork-body"></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section aria-labelledby="size-h">
-  <div class="wrap grid-2">
-    <div>
-      <h2 id="size-h">Signature size</h2>
-      <p class="muted">Bytes in a UserOperation's signature field. For the post-quantum schemes that's the public key plus the signature.</p>
-      <div class="sizebars" id="sig-bars"></div>
-    </div>
-    <div>
-      <h2>Whole operation size</h2>
-      <p class="muted">Average ABI-encoded size of operations on the lane, against the 8,192-byte limit most bundlers enforce (ERC-7562).</p>
-      <div class="sizebars" id="op-bars"></div>
-      <p class="limit-note">The black line marks 8,192 bytes. PQLane's bundler accepts operations past it.</p>
+    <div class="panel conf">
+      <div class="verdict" id="conf-verdict" data-state="loading">
+        <div class="verdict-main">
+          <span class="verdict-mark" aria-hidden="true"></span>
+          <div>
+            <p class="verdict-title" id="conf-title">Loading the latest run…</p>
+            <p class="verdict-sub" id="conf-meta">Loading…</p>
+          </div>
+        </div>
+        <div class="verdict-score num" id="conf-score" aria-hidden="true">–</div>
+      </div>
+      <dl class="conf-facts">
+        <div><dt>Last run (UTC)</dt><dd class="num" id="conf-time">…</dd></div>
+        <div><dt>At block</dt><dd class="num" id="conf-block">…</dd></div>
+        <div><dt>Node</dt><dd class="num" id="conf-node">…</dd></div>
+        <div><dt>PtolemyPQ active since</dt><dd class="num" id="conf-fork">…</dd></div>
+        <div><dt>History</dt><dd class="num" id="conf-hist">…</dd></div>
+      </dl>
+      <div class="checkgrid" id="conf-grid"></div>
+      <details class="checks-detail">
+        <summary>Every check as one table: input size, expected result and gas</summary>
+        <div class="table-scroll">
+          <table class="t-dense">
+            <thead><tr><th>Check</th><th>Address</th><th class="num">Input bytes</th><th>Expected</th><th>Result</th><th class="num">Gas</th></tr></thead>
+            <tbody id="conf-body"></tbody>
+          </table>
+        </div>
+      </details>
     </div>
   </div>
 </section>
 
-<section aria-labelledby="gas-h">
-  <div class="wrap grid-2">
-    <div>
-      <h2 id="gas-h">Gas by scheme</h2>
-      <div class="panel table-scroll">
-        <table>
-          <thead><tr><th>Scheme</th><th class="num">Operations</th><th class="num">Succeeded</th><th class="num">Average gas</th></tr></thead>
-          <tbody id="gas-body"></tbody>
+<section class="term-sec" aria-labelledby="fork-h">
+  <div class="wrap two-col">
+    <div class="panel">
+      <div class="panel-head"><h2 id="fork-h">Before and after the fork</h2><span>Valid input</span></div>
+      <div class="panel-body panel-prose">
+        <p>Before PtolemyPQ activates, <code>0x71</code> and <code>0x72</code> are empty accounts and return nothing. After it, they return a 32-byte true or false. Gas is measured inside the EVM around the call, because a plain transaction this large is priced by its calldata, not by the precompile.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="t-dense">
+          <thead><tr><th>Valid input to</th><th>Before</th><th>After</th><th class="num">Gas after</th></tr></thead>
+          <tbody id="fork-body"></tbody>
         </table>
       </div>
     </div>
-    <div>
-      <h2>Address check</h2>
-      <p class="muted">The node runs the PR's addresses. The BEP-736 draft text lists different ones, so tools shouldn't hard-code either until the spec settles.</p>
-      <div class="panel table-scroll">
-        <table>
+    <div class="panel">
+      <div class="panel-head"><h2 id="drift-h">Address check</h2><span>PR #3917 vs BEP-736</span></div>
+      <div class="panel-body panel-prose">
+        <p>The node runs the PR's addresses. The BEP-736 draft text lists different ones, so tools shouldn't hard-code either until the spec settles.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="t-dense">
           <thead><tr><th>Scheme</th><th>On this chain (PR #3917)</th><th>BEP-736 draft</th></tr></thead>
           <tbody id="drift-body"></tbody>
         </table>
@@ -88,14 +96,59 @@ script: /js/board.js
   </div>
 </section>
 
-<section aria-labelledby="ops-h">
+<section class="term-sec" aria-labelledby="size-h">
   <div class="wrap">
-    <h2 id="ops-h">Latest operations</h2>
-    <div class="panel table-scroll">
-      <table>
-        <thead><tr><th>Operation</th><th>Scheme</th><th>Kind</th><th class="num">Signature</th><th>Size (line at 8,192 bytes)</th><th class="num">Gas</th><th class="num">Block</th></tr></thead>
-        <tbody id="ops-body"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
-      </table>
+    <div class="sec-head">
+      <h2 id="size-h">Size</h2>
+      <p class="sec-note">Both charts share one scale, 0 to 10,000 bytes. The orange line marks 8,192 bytes, the limit most bundlers enforce (ERC-7562).</p>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-head"><h3>Signature size</h3><span>Bytes in the signature field</span></div>
+        <div class="panel-body">
+          <p class="panel-note">Bytes in a UserOperation's signature field. For the post-quantum schemes that's the public key plus the signature.</p>
+          <div class="sizebars" id="sig-bars"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Whole operation size</h3><span>Average on the lane</span></div>
+        <div class="panel-body">
+          <p class="panel-note">Average ABI-encoded size of operations on the lane, against the 8,192-byte limit most bundlers enforce (ERC-7562).</p>
+          <div class="sizebars" id="op-bars"></div>
+          <p class="limit-note"><span class="limit-key" aria-hidden="true"></span>8,192 bytes. PQLane's bundler accepts operations past it.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="term-sec" aria-labelledby="gas-h">
+  <div class="wrap">
+    <div class="panel">
+      <div class="panel-head"><h2 id="gas-h">Gas by scheme</h2><span>All operations on the lane</span></div>
+      <div class="table-scroll">
+        <table class="t-dense">
+          <thead><tr><th>Scheme</th><th class="num">Operations</th><th class="num">Succeeded</th><th class="num">Success</th><th class="num">Verify gas (precompile)</th><th class="num">Average gas per operation</th><th class="col-bar"><span class="visually-hidden">Average gas, drawn</span></th></tr></thead>
+          <tbody id="gas-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="term-sec" aria-labelledby="ops-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 id="ops-h">Latest operations</h2>
+      <p class="sec-note">Newest first, refreshed every 6 seconds. The bar shows the whole operation against the 8,192-byte line.</p>
+    </div>
+    <div class="panel">
+      <div class="table-scroll">
+        <table class="t-dense t-ops">
+          <thead><tr><th>Age</th><th>Scheme</th><th>Type</th><th class="num">Signature</th><th>Operation bytes (line at 8,192)</th><th class="num">Gas</th><th class="num">Block</th><th>Operation</th><th>Transaction</th><th>Result</th></tr></thead>
+          <tbody id="ops-body"><tr><td colspan="10" class="muted">Loading…</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
 </section>
