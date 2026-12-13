@@ -1,23 +1,67 @@
 title: PQLane terms
+description: Terms and privacy for the PQLane devnet: a test network with no-value tBNB that may reset at any time.
 nav: docs
+script: /js/docs.js
+style: /css/docs.css
 ---
-<section class="hero">
-  <div class="wrap doc measure">
+<header class="page-head doc-head terms-head">
+  <div class="wrap">
     <h1>Terms</h1>
     <p class="lede">Short version: it's a test network, use it to build and learn, and don't rely on it.</p>
-    <h2>What PQLane is</h2>
-    <p>PQLane is an independent developer devnet. It isn't run by, endorsed by or affiliated with BNB Chain or any company behind it.</p>
-    <h2>No value</h2>
-    <p>Devnet tBNB and everything else on the PQLane devnet have no monetary value and can't be exchanged for anything. Never send mainnet BNB, tokens or anything of value to a devnet address; it can't be recovered.</p>
-    <h2>Resets</h2>
-    <p>The chain may be reset, paused or shut down at any time without notice. Resets erase balances, accounts and history.</p>
-    <h2>As-is</h2>
-    <p>The service, contracts and code are provided as-is, without warranty of any kind. Nothing has been audited. There's no uptime commitment and no support promise.</p>
-    <h2>Fair use</h2>
-    <p>Don't attack the service, automate faucet or paymaster requests beyond the published limits, or use PQLane to hurt others. Limits and access may change at any time to keep the lane usable.</p>
-    <h2>Privacy</h2>
-    <p>PQLane doesn't use cookies or third-party trackers. To enforce rate limits, the server keeps a one-way hash of your network address alongside faucet and sponsorship records; it doesn't store the address itself. The /why page counts how far it's read and which of its buttons are used, as anonymous daily totals with nothing that identifies you. On-chain data is public by nature.</p>
-    <h2>Security issues</h2>
-    <p>See <a href="/.well-known/security.txt">security.txt</a>.</p>
+    <dl class="terms-sum">
+      <div><dt>No value</dt><dd>Devnet tBNB can't be exchanged for anything.</dd></div>
+      <div><dt>May reset</dt><dd>Balances, accounts and history can be erased without notice.</dd></div>
+      <div><dt>As-is</dt><dd>Unaudited, no warranty, no uptime or support promise.</dd></div>
+      <div><dt>No tracking</dt><dd>No cookies, no third-party trackers, no stored IP addresses.</dd></div>
+    </dl>
   </div>
-</section>
+</header>
+
+<div class="wrap doc-layout terms">
+  <nav class="doc-toc" aria-label="On this page">
+    <details class="toc-box" open>
+      <summary><span class="toc-k">On this page</span><span class="toc-current" aria-hidden="true">What PQLane is</span></summary>
+      <ol class="toc-list">
+        <li><a href="#what">What PQLane is</a></li>
+        <li><a href="#value">No value</a></li>
+        <li><a href="#resets">Resets</a></li>
+        <li><a href="#as-is">As-is</a></li>
+        <li><a href="#fair-use">Fair use</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a href="#security">Security issues</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <article class="doc">
+    <section class="doc-sec" id="what" aria-labelledby="what-h">
+      <h2 id="what-h">What PQLane is</h2>
+      <p class="doc-p">PQLane is an independent developer devnet. It isn't run by, endorsed by or affiliated with BNB Chain or any company behind it.</p>
+    </section>
+    <section class="doc-sec" id="value" aria-labelledby="value-h">
+      <h2 id="value-h">No value</h2>
+      <p class="doc-p">Devnet tBNB and everything else on the PQLane devnet have no monetary value and can't be exchanged for anything. Never send mainnet BNB, tokens or anything of value to a devnet address; it can't be recovered.</p>
+    </section>
+    <section class="doc-sec" id="resets" aria-labelledby="resets-h">
+      <h2 id="resets-h">Resets</h2>
+      <p class="doc-p">The chain may be reset, paused or shut down at any time without notice. Resets erase balances, accounts and history.</p>
+    </section>
+    <section class="doc-sec" id="as-is" aria-labelledby="as-is-h">
+      <h2 id="as-is-h">As-is</h2>
+      <p class="doc-p">The service, contracts and code are provided as-is, without warranty of any kind. Nothing has been audited. There's no uptime commitment and no support promise.</p>
+    </section>
+    <section class="doc-sec" id="fair-use" aria-labelledby="fair-use-h">
+      <h2 id="fair-use-h">Fair use</h2>
+      <p class="doc-p">Don't attack the service, automate faucet or paymaster requests beyond the published limits, or use PQLane to hurt others. Limits and access may change at any time to keep the lane usable.</p>
+    </section>
+    <section class="doc-sec" id="privacy" aria-labelledby="privacy-h">
+      <h2 id="privacy-h">Privacy</h2>
+      <p class="doc-p">PQLane doesn't use cookies or third-party trackers. To enforce rate limits, the server keeps a one-way hash of your network address alongside faucet and sponsorship records; it doesn't store the address itself.</p>
+      <p class="doc-p">The /why page counts how far it's read and which of its buttons are used, as anonymous daily totals with nothing that identifies you. On-chain data is public by nature.</p>
+    </section>
+    <section class="doc-sec" id="security" aria-labelledby="security-h">
+      <h2 id="security-h">Security issues</h2>
+      <p class="doc-p">See <a href="/.well-known/security.txt">security.txt</a>.</p>
+    </section>
+  </article>
+</div>

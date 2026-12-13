@@ -1,9 +1,19 @@
 title: Not found: PQLane
 nav: none
+style: /css/docs.css
 ---
-<section class="hero">
-  <div class="wrap measure">
-    <h1>Nothing here</h1>
-    <p class="lede">That page doesn't exist. To look up a hash or address, use the <a href="/explorer">explorer</a>; to send a transaction, go to <a href="/try">Try it</a>.</p>
+<section class="nf">
+  <div class="wrap">
+    <p class="nf-code">HTTP 404 · not found</p>
+    <h1 aria-label="404">4<span class="z">0</span>4</h1>
+    <p class="nf-line">That page doesn't exist. <span>To look up a hash or address, use the explorer; to send a transaction, go to Try it.</span></p>
   </div>
 </section>
+<nav class="wrap" aria-label="Where to go instead">
+  <ul class="nf-links">
+    <li><a href="/"><span class="nf-k">Home</span><span class="nf-d">What PQLane is and what it runs.</span><span class="nf-path">/</span></a></li>
+    <li class="primary"><a href="/try"><span class="nf-k">Try it</span><span class="nf-d">Send a sponsored post-quantum transfer in about a minute.</span><span class="nf-path">/try</span></a></li>
+    <li><a href="/docs"><span class="nf-k">Docs</span><span class="nf-d">Endpoints, contracts and precompile formats.</span><span class="nf-path">/docs</span></a></li>
+    <li><a href="/explorer"><span class="nf-k">Explorer</span><span class="nf-d">Look up a hash, address or block.</span><span class="nf-path">/explorer</span></a></li>
+  </ul>
+</nav>

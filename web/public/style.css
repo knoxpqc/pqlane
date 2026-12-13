@@ -117,6 +117,7 @@ pre code { background: none; border: 0; padding: 0; }
 .site-nav a:hover { color: var(--bone); background: var(--ink-2); }
 .site-nav a[aria-current="page"] { color: var(--bone); }
 .site-nav a[aria-current="page"]::after { content: ""; position: absolute; left: 0.7rem; right: 0.7rem; bottom: calc((var(--head-h) - 2.1rem) / -2 - 1px); height: 2px; background: var(--signal); }
+.nav-try { display: none; }
 .site-extra { margin-left: auto; display: flex; align-items: center; gap: 1.1rem; font-size: 0.85rem; }
 .site-source { color: var(--steel); text-decoration: none; }
 .site-source:hover { color: var(--bone); }
@@ -174,7 +175,7 @@ pre code { background: none; border: 0; padding: 0; }
 .stat dd small { font-size: 0.5em; color: var(--steel); letter-spacing: 0; }
 
 /* ---------- tables ---------- */
-.table-scroll { overflow-x: auto; }
+.table-scroll { overflow-x: auto; position: relative; }
 table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 th { text-align: left; font: 500 var(--t-2)/1.3 var(--mono); color: var(--steel); padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
 td { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -248,6 +249,7 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--signal); 
   .site-nav a { padding: 0.6rem 0.6rem; white-space: nowrap; }
   .site-nav a[aria-current="page"]::after { bottom: 0; left: 0.6rem; right: 0.6rem; }
   .site-head .btn { display: none; }
+  .site-nav .nav-try { display: block; color: var(--signal-hi); font-weight: 700; }
   .tape-head .label { display: none; }
   .stat { border-right: 0; border-bottom: 1px solid var(--line); }
   .foot-grid { grid-template-columns: 1fr; gap: 1.8rem; }

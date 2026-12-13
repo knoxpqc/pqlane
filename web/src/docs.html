@@ -1,105 +1,241 @@
 title: PQLane docs
+description: Network values, contract addresses, precompile formats and the sponsorship flow for the PQLane post-quantum BNB Smart Chain devnet.
 nav: docs
 script: /js/docs.js
+style: /css/docs.css
 ---
-<section class="hero">
+<header class="page-head doc-head">
   <div class="wrap">
     <h1>Docs</h1>
-    <p class="lede measure">Everything you need to point your own wallet or tooling at PQLane.</p>
+    <p class="lede">Everything you need to point your own wallet or tooling at PQLane: endpoints, contracts, precompile formats and the sponsored-operation flow.</p>
+    <dl class="doc-facts">
+      <div><dt>Chain ID</dt><dd class="num" data-cfg="chainId">714</dd></div>
+      <div><dt>EntryPoint</dt><dd class="num">v0.8</dd></div>
+      <div><dt>Node</dt><dd class="num">PR #3917 @ 24f83b2</dd></div>
+      <div><dt>Precompiles</dt><dd class="num"><span class="dot ml" aria-hidden="true"></span>0x71 <span class="dot slh" aria-hidden="true"></span>0x72</dd></div>
+    </dl>
   </div>
-</section>
-<section>
-  <div class="wrap doc">
-    <div class="measure">
-      <h2 id="network">Network</h2>
-    </div>
-    <div class="panel table-scroll">
-      <table>
-        <tbody>
-          <tr><th scope="row">Chain ID</th><td id="d-chain">…</td></tr>
-          <tr><th scope="row">Currency</th><td>tBNB (devnet only, no value)</td></tr>
-          <tr><th scope="row">RPC</th><td><code><span class="lane-origin"></span>/rpc</code></td></tr>
-          <tr><th scope="row">Bundler</th><td><code><span class="lane-origin"></span>/bundler</code></td></tr>
-          <tr><th scope="row">Paymaster</th><td><code><span class="lane-origin"></span>/paymaster</code></td></tr>
-          <tr><th scope="row">Faucet</th><td><code><span class="lane-origin"></span>/faucet</code></td></tr>
-          <tr><th scope="row">Config as JSON</th><td><code><span class="lane-origin"></span>/api/config</code></td></tr>
-          <tr><th scope="row">Node</th><td>bnb-chain/bsc PR #3917 at <code>24f83b2</code>, plus an <code>--override.ptolemypq</code> flag to schedule the fork</td></tr>
-          <tr><th scope="row">Block time</th><td>Under a second, one validator</td></tr>
-          <tr><th scope="row">Source</th><td><a href="https://github.com/knoxpqc/pqlane">github.com/knoxpqc/pqlane</a></td></tr>
-        </tbody>
-      </table>
-    </div>
+</header>
 
-    <h2 id="contracts">Contracts</h2>
-    <div class="panel table-scroll">
-      <table>
-        <tbody>
-          <tr><th scope="row">EntryPoint v0.8</th><td class="hex" id="d-ep">…</td></tr>
-          <tr><th scope="row">PQAccountFactory</th><td class="hex" id="d-factory">…</td></tr>
-          <tr><th scope="row">PQLane paymaster</th><td class="hex" id="d-pm">…</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="measure muted">EntryPoint is the official v0.8 build at its usual address. The account and factory are BNB Chain's demo contracts, unchanged. The paymaster is PQLane's own.</p>
+<div class="wrap doc-layout">
+  <nav class="doc-toc" aria-label="On this page">
+    <details class="toc-box" open>
+      <summary><span class="toc-k">On this page</span><span class="toc-current" aria-hidden="true">Quick start</span></summary>
+      <ol class="toc-list">
+        <li><a href="#quickstart">Quick start</a></li>
+        <li><a href="#network">Network</a></li>
+        <li><a href="#contracts">Contracts</a></li>
+        <li><a href="#precompiles">Precompiles</a></li>
+        <li><a href="#sponsorship">Sponsored operations</a></li>
+        <li><a href="#own-client">Write your own client</a>
+          <ol>
+            <li><a href="#own-account">Account address and deployment</a></li>
+            <li><a href="#own-signature">Call and signature</a></li>
+            <li><a href="#own-paymaster">Paymaster response</a></li>
+            <li><a href="#own-bundler">Bundler methods</a></li>
+            <li><a href="#own-health">Is the lane up?</a></li>
+          </ol>
+        </li>
+        <li><a href="#faucet">Faucet</a></li>
+        <li><a href="#rpc">Public RPC limits</a></li>
+        <li><a href="#resets">Resets and changes</a></li>
+        <li><a href="#safety">Safety</a></li>
+      </ol>
+      <p class="toc-foot"><a href="/api/config">/api/config</a> <span class="dim">is the source of truth for every value here.</span></p>
+    </details>
+  </nav>
 
-    <div class="measure">
-      <h2 id="precompiles">Precompiles</h2>
-      <p>Both return a 32-byte word: 1 when the signature is valid, 0 otherwise, including for any input of the wrong length. They never revert.</p>
-    </div>
-    <div class="panel table-scroll">
-      <table>
-        <thead><tr><th>Address</th><th>Scheme</th><th>Input, in order</th><th class="num">Total</th><th class="num">Gas</th></tr></thead>
-        <tbody>
-          <tr><td><code>0x71</code></td><td>ML-DSA-44</td><td>public key (1,312), message (32), signature (2,420)</td><td class="num">3,764 bytes</td><td class="num">10,000</td></tr>
-          <tr><td><code>0x72</code></td><td>SLH-DSA-SHA2-128s</td><td>public key (32), message (32), signature (7,856)</td><td class="num">7,920 bytes</td><td class="num">60,000</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="measure">
-      <p>The BEP-736 draft lists <code>0x101</code> and <code>0x102</code> for these precompiles, while PR #3917 uses <code>0x71</code> and <code>0x72</code>. Read the addresses from <code>/api/config</code> instead of hard-coding them.</p>
+  <article class="doc">
+    <section class="doc-sec" id="quickstart" aria-labelledby="quickstart-h">
+      <h2 id="quickstart-h">Quick start</h2>
+      <p class="doc-p">The four values a wallet or SDK needs, and one command that runs the whole flow from a terminal.</p>
+      <div class="panel qs">
+        <div class="panel-head"><h3>Connect</h3><span>devnet tBNB has no value</span></div>
+        <dl class="ckv">
+          <div><dt>RPC</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/rpc</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>Chain ID</dt><dd><code class="ckv-v" data-cfg="chainId">714</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>Bundler</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/bundler</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>EntryPoint v0.8</dt><dd><code class="ckv-v" data-cfg="entryPoint">…</code><button type="button" class="copy-row">Copy</button></dd></div>
+        </dl>
+        <div class="qs-cli">
+          <p class="label">Generate a key, get an account and send a sponsored transfer</p>
+          <div class="copyable"><pre><span class="c"># ML-DSA-44; use slh-dsa-sha2-128s for the other scheme</span>
+<span class="t-k">npx</span> -y <span class="t-s"><span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz</span> try <span class="t-a">ml-dsa-44</span></pre></div>
+        </div>
+      </div>
+    </section>
 
-      <h2 id="sponsorship">Sponsored operations</h2>
-      <p>Call <code>pm_sponsorUserOperation(userOp, entryPoint)</code> on the paymaster before signing. Send the op with a dummy signature that contains your real public key followed by zero bytes, so gas estimation runs the precompile. The response fills in the gas limits and the paymaster fields; then sign the EntryPoint <code>userOpHash</code> with your PQ key and send it to the bundler.</p>
-      <ul>
+    <section class="doc-sec" id="network" aria-labelledby="network-h">
+      <h2 id="network-h">Network</h2>
+      <div class="panel">
+        <dl class="ckv">
+          <div><dt>Chain ID</dt><dd><code class="ckv-v" id="d-chain" data-cfg="chainId">…</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>Currency</dt><dd><span class="ckv-t">tBNB <span class="muted">(devnet only, no value)</span></span></dd></div>
+          <div><dt>RPC</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/rpc</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>Bundler</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/bundler</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>Paymaster</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/paymaster</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>Faucet</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/faucet</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>Config as JSON</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/api/config</code><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>Node</dt><dd><span class="ckv-t">bnb-chain/bsc PR #3917 at <code>24f83b2</code>, plus an <code>--override.ptolemypq</code> flag to schedule the fork</span></dd></div>
+          <div><dt>Block time</dt><dd><span class="ckv-t">Under a second, one validator</span></dd></div>
+          <div><dt>Source</dt><dd><span class="ckv-t"><a href="https://github.com/knoxpqc/pqlane">github.com/knoxpqc/pqlane</a></span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-sec" id="contracts" aria-labelledby="contracts-h">
+      <h2 id="contracts-h">Contracts</h2>
+      <div class="panel">
+        <dl class="ckv ckv-addr">
+          <div><dt>EntryPoint v0.8</dt><dd><code class="ckv-v hex" id="d-ep" data-cfg="entryPoint">…</code><a class="row-link" data-cfg-href="entryPoint" href="/explorer">Explorer</a><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>PQAccountFactory</dt><dd><code class="ckv-v hex" id="d-factory" data-cfg="factory">…</code><a class="row-link" data-cfg-href="factory" href="/explorer">Explorer</a><button type="button" class="copy-row">Copy</button></dd></div>
+          <div><dt>PQLane paymaster</dt><dd><code class="ckv-v hex" id="d-pm" data-cfg="paymaster">…</code><a class="row-link" data-cfg-href="paymaster" href="/explorer">Explorer</a><button type="button" class="copy-row">Copy</button></dd></div>
+        </dl>
+      </div>
+      <p class="doc-note">EntryPoint is the official v0.8 build at its usual address. The account and factory are BNB Chain's demo contracts, unchanged. The paymaster is PQLane's own.</p>
+    </section>
+
+    <section class="doc-sec" id="precompiles" aria-labelledby="precompiles-h">
+      <h2 id="precompiles-h">Precompiles</h2>
+      <p class="doc-p">Both return a 32-byte word: 1 when the signature is valid, 0 otherwise, including for any input of the wrong length. They never revert.</p>
+      <div class="panel table-scroll doc-wide">
+        <table class="pc-table">
+          <thead><tr><th scope="col">Address</th><th scope="col">Scheme</th><th scope="col">Input, in order (bytes)</th><th scope="col" class="num">Total</th><th scope="col" class="num">Gas</th><th scope="col"><span class="visually-hidden">Copy address</span></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code class="pc-addr">0x71</code></td>
+              <td class="nowrap"><span class="dot ml" aria-hidden="true"></span>ML-DSA-44<span class="pc-std">FIPS 204, lattice-based</span></td>
+              <td>
+                <span class="pc-parts">public key <b>1,312</b> <i>‖</i> message <b>32</b> <i>‖</i> signature <b>2,420</b></span>
+                <span class="pc-bar ml" aria-hidden="true"><span class="s-pk1312"></span><span class="s-msg"></span><span class="s-sig2420"></span><span class="s-pad3764"></span></span>
+              </td>
+              <td class="num nowrap">3,764 bytes</td>
+              <td class="num">10,000</td>
+              <td><button type="button" class="copy-row" data-copy="0x0000000000000000000000000000000000000071" data-cfg-copy="precompiles.ml-dsa-44" aria-label="Copy the ML-DSA-44 precompile address">Copy</button></td>
+            </tr>
+            <tr>
+              <td><code class="pc-addr">0x72</code></td>
+              <td class="nowrap"><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s<span class="pc-std">FIPS 205, hash-based</span></td>
+              <td>
+                <span class="pc-parts">public key <b>32</b> <i>‖</i> message <b>32</b> <i>‖</i> signature <b>7,856</b></span>
+                <span class="pc-bar slh" aria-hidden="true"><span class="s-pk32"></span><span class="s-msg"></span><span class="s-sig7856"></span></span>
+              </td>
+              <td class="num nowrap">7,920 bytes</td>
+              <td class="num">60,000</td>
+              <td><button type="button" class="copy-row" data-copy="0x0000000000000000000000000000000000000072" data-cfg-copy="precompiles.slh-dsa-sha2-128s" aria-label="Copy the SLH-DSA-SHA2-128s precompile address">Copy</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="pc-legend"><span><i class="lg-pk"></i>public key</span><span><i class="lg-msg"></i>message (32-byte hash)</span><span><i class="lg-sig"></i>signature</span><span class="dim">Bars drawn to one byte scale.</span></p>
+      </div>
+      <aside class="callout">
+        <p class="callout-k">Address mismatch</p>
+        <p>The BEP-736 draft lists <code>0x101</code> and <code>0x102</code> for these precompiles, while PR #3917 uses <code>0x71</code> and <code>0x72</code>. Read the addresses from <code>/api/config</code> instead of hard-coding them.</p>
+      </aside>
+    </section>
+
+    <section class="doc-sec" id="sponsorship" aria-labelledby="sponsorship-h">
+      <h2 id="sponsorship-h">Sponsored operations</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><div>Build the op with a dummy signature that contains your real public key followed by zero bytes, so gas estimation runs the precompile.</div></li>
+        <li><span class="step-n">2</span><div>Call <code>pm_sponsorUserOperation(userOp, entryPoint)</code> on the paymaster before signing. The response fills in the gas limits and the paymaster fields.</div></li>
+        <li><span class="step-n">3</span><div>Sign the EntryPoint <code>userOpHash</code> with your PQ key and send the op to the bundler.</div></li>
+      </ol>
+      <dl class="limits">
+        <div><dt>Per account</dt><dd><b class="num"><span id="d-quota">5</span></b> sponsored ops per day (UTC)</dd></div>
+        <div><dt>Per network</dt><dd><b class="num" data-cfg="policy.opsPerNetworkPerDay">30</b> sponsored ops per day</dd></div>
+        <div><dt>Valid for</dt><dd><b class="num">5</b> minutes per sponsorship</dd></div>
+      </dl>
+      <ul class="doc-list">
         <li>Only <code>PQAccount.execute(recipient, amount)</code> calls are sponsored, and only accounts made by the PQLane factory.</li>
-        <li>Each account gets <span id="d-quota">5</span> sponsored operations per day (UTC); each network gets 30.</li>
-        <li>A sponsorship is valid for 5 minutes.</li>
         <li>The public bundler only accepts operations that use the PQLane paymaster.</li>
       </ul>
-      <p>The <a href="/try">Try it page</a> and the command-line client do all of this for you. The client is a small ES module: <a href="/cli/pqlane-0.1.0.tgz">pqlane-0.1.0.tgz</a> (<code>pqlane.mjs</code> inside is the reference for everything below; run <code>pqlane help</code> for the CLI).</p>
+      <p class="doc-p">The <a href="/try">Try it page</a> and the command-line client do all of this for you. The client is a small ES module: <a href="/cli/pqlane-0.1.0.tgz">pqlane-0.1.0.tgz</a> (<code>pqlane.mjs</code> inside is the reference for everything below; run <code>pqlane help</code> for the CLI).</p>
+    </section>
 
-      <h2 id="own-client">Write your own client</h2>
-      <h3>Account address and deployment</h3>
-      <ul>
-        <li>Factory: <code>getAddress(uint8 algorithm, bytes32 ownerKeyHash, bytes32 salt) view returns (address)</code> and <code>createAccount(uint8 algorithm, bytes32 ownerKeyHash, bytes32 salt) returns (address)</code>.</li>
+    <section class="doc-sec" id="own-client" aria-labelledby="own-client-h">
+      <h2 id="own-client-h">Write your own client</h2>
+
+      <h3 id="own-account">Account address and deployment</h3>
+      <div class="copyable doc-wide"><pre><span class="c">// PQAccountFactory</span>
+<span class="t-k">function</span> <span class="t-f">getAddress</span>(<span class="t-t">uint8</span> algorithm, <span class="t-t">bytes32</span> ownerKeyHash, <span class="t-t">bytes32</span> salt) <span class="t-k">view returns</span> (<span class="t-t">address</span>)
+<span class="t-k">function</span> <span class="t-f">createAccount</span>(<span class="t-t">uint8</span> algorithm, <span class="t-t">bytes32</span> ownerKeyHash, <span class="t-t">bytes32</span> salt) <span class="t-k">returns</span> (<span class="t-t">address</span>)</pre></div>
+      <ul class="doc-list">
         <li><code>algorithm</code>: <code>0</code> for ML-DSA-44, <code>1</code> for SLH-DSA-SHA2-128s.</li>
         <li><code>ownerKeyHash</code> = <code>keccak256(publicKey)</code> over the raw public-key bytes (1,312 or 32). Any <code>salt</code> works; the client uses zero, so one key maps to one address.</li>
         <li>On the account's first operation set <code>factory</code> to the factory address and <code>factoryData</code> to the <code>createAccount</code> calldata (v0.8's split form of <code>initCode</code>). Leave both out afterwards.</li>
       </ul>
-      <h3>Call and signature</h3>
-      <ul>
+
+      <h3 id="own-signature">Call and signature</h3>
+      <ul class="doc-list">
         <li><code>callData</code> is <code>execute(address recipient, uint256 amount)</code>. Creating the account is a call with amount 0.</li>
-        <li>The <code>signature</code> field is the public key and the signature concatenated, no ABI encoding: 1,312 + 2,420 = 3,732 bytes for ML-DSA-44, 32 + 7,856 = 7,888 bytes for SLH-DSA.</li>
+        <li>The <code>signature</code> field is the public key and the signature concatenated, no ABI encoding.</li>
         <li>The message is the 32-byte EntryPoint v0.8 <code>userOpHash</code> itself, signed with plain FIPS 204 / FIPS 205 signing (no pre-hash, empty context string), which is what <code>@noble/post-quantum</code>'s <code>sign</code> does. Randomised and deterministic signatures both verify. The account calls the precompile with <code>publicKey ‖ userOpHash ‖ signature</code>.</li>
       </ul>
-      <h3>Paymaster response</h3>
-      <p><code>pm_sponsorUserOperation</code> returns <code>callGasLimit</code>, <code>verificationGasLimit</code>, <code>preVerificationGas</code>, <code>paymaster</code>, <code>paymasterVerificationGasLimit</code>, <code>paymasterPostOpGasLimit</code>, <code>paymasterData</code>, <code>maxFeePerGas</code> and <code>maxPriorityFeePerGas</code> (hex strings) to copy into the op, plus <code>validUntil</code> (Unix seconds) and <code>quota</code> (<code>{used, limit}</code>), which aren't op fields. Don't change any op field after sponsoring except <code>signature</code>, or the paymaster signature no longer matches. <code>pm_getQuota(address)</code> returns the account's quota.</p>
-      <h3>Bundler methods</h3>
-      <p><code>eth_sendUserOperation</code>, <code>eth_estimateUserOperationGas</code>, <code>eth_getUserOperationReceipt</code>, <code>eth_getUserOperationByHash</code>, <code>eth_supportedEntryPoints</code> and <code>eth_chainId</code>. Operations must use the PQLane paymaster.</p>
-      <h3>Is the lane up?</h3>
-      <p><code>GET /api/health</code> returns <code>{"ok", "problem", "head", "secondsSinceBlock", "bundler"}</code>; <code>problem</code> is a plain-language reason when <code>ok</code> is false.</p>
+      <div class="panel table-scroll doc-wide">
+        <table>
+          <thead><tr><th scope="col">Scheme</th><th scope="col" class="num">Public key</th><th scope="col" class="num">Signature</th><th scope="col" class="num"><code>signature</code> field</th><th scope="col"><code>algorithm</code></th></tr></thead>
+          <tbody>
+            <tr><td><span class="dot ml" aria-hidden="true"></span>ML-DSA-44</td><td class="num">1,312</td><td class="num">2,420</td><td class="num">3,732 bytes</td><td class="num">0</td></tr>
+            <tr><td><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s</td><td class="num">32</td><td class="num">7,856</td><td class="num">7,888 bytes</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </div>
 
-      <h2 id="faucet">Faucet</h2>
-      <p>Get a challenge from <code>GET /faucet/challenge</code>, find a nonce such that <code>sha256("challenge:nonce")</code> starts with the requested number of zero bits, then <code>POST /faucet</code> with <code>{"address", "challenge", "nonce"}</code>. Each address can receive <span id="d-faucet">0.05</span> tBNB once per 24 hours, and each network (your public IP address) 6 times. <code>nonce</code> is a JSON number. A refusal is HTTP 429 with an <code>error</code> message that says when the next payout frees up. Creating an account doesn't need tBNB.</p>
+      <h3 id="own-paymaster">Paymaster response</h3>
+      <p class="doc-p"><code>pm_sponsorUserOperation</code> returns these fields (hex strings) to copy into the op:</p>
+      <div class="field-grid doc-wide">
+        <code>callGasLimit</code><code>verificationGasLimit</code><code>preVerificationGas</code><code>paymaster</code><code>paymasterVerificationGasLimit</code><code>paymasterPostOpGasLimit</code><code>paymasterData</code><code>maxFeePerGas</code><code>maxPriorityFeePerGas</code>
+      </div>
+      <p class="doc-p">It also returns <code>validUntil</code> (Unix seconds) and <code>quota</code> (<code>{used, limit}</code>), which aren't op fields. <code>pm_getQuota(address)</code> returns the account's quota.</p>
+      <aside class="callout warn">
+        <p class="callout-k">Don't touch the op after sponsoring</p>
+        <p>Change no op field after sponsoring except <code>signature</code>, or the paymaster signature no longer matches.</p>
+      </aside>
 
-      <h2 id="rpc">Public RPC limits</h2>
-      <p>The public RPC serves reads, <code>eth_call</code> and <code>eth_estimateGas</code>. It doesn't accept raw transactions; send UserOperations to the bundler instead. <code>eth_getLogs</code> covers at most 5,000 blocks per call. Requests are rate-limited per network.</p>
+      <h3 id="own-bundler">Bundler methods</h3>
+      <div class="field-grid doc-wide">
+        <code>eth_sendUserOperation</code><code>eth_estimateUserOperationGas</code><code>eth_getUserOperationReceipt</code><code>eth_getUserOperationByHash</code><code>eth_supportedEntryPoints</code><code>eth_chainId</code>
+      </div>
+      <p class="doc-p">Operations must use the PQLane paymaster.</p>
 
-      <h2 id="resets">Resets and changes</h2>
-      <p>This is a devnet. It may reset without notice, which wipes balances and accounts; contract addresses are re-published here and in <code>/api/config</code> after a reset. PR #3917 is a draft, so addresses, gas and input formats may change; the board re-checks them every 15 minutes.</p>
+      <h3 id="own-health">Is the lane up?</h3>
+      <div class="copyable doc-wide"><pre><span class="t-k">curl</span> <span class="t-s"><span class="lane-origin"></span>/api/health</span>
+<span class="c"># → {"ok", "problem", "head", "secondsSinceBlock", "bundler"}</span></pre></div>
+      <p class="doc-p"><code>GET /api/health</code> returns <code>{"ok", "problem", "head", "secondsSinceBlock", "bundler"}</code>; <code>problem</code> is a plain-language reason when <code>ok</code> is false.</p>
+    </section>
 
-      <h2 id="safety">Safety</h2>
-      <p>PQLane account addresses look exactly like mainnet addresses, and CREATE2 makes them predictable. Never send mainnet BNB or tokens to them. Nothing here has been audited.</p>
-    </div>
-  </div>
-</section>
+    <section class="doc-sec" id="faucet" aria-labelledby="faucet-h">
+      <h2 id="faucet-h">Faucet</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><div>Get a challenge from <code>GET /faucet/challenge</code>.</div></li>
+        <li><span class="step-n">2</span><div>Find a nonce such that <code>sha256("challenge:nonce")</code> starts with the requested number of zero bits. <code>nonce</code> is a JSON number.</div></li>
+        <li><span class="step-n">3</span><div><code>POST /faucet</code> with <code>{"address", "challenge", "nonce"}</code>.</div></li>
+      </ol>
+      <dl class="limits">
+        <div><dt>Per address</dt><dd><b class="num"><span id="d-faucet">0.05</span> tBNB</b> once per 24 hours</dd></div>
+        <div><dt>Per network</dt><dd><b class="num" data-cfg="policy.faucetPerNetworkPerDay">6</b> payouts (your public IP address)</dd></div>
+        <div><dt>Refusal</dt><dd><b class="num">HTTP 429</b> with an <code>error</code> that says when the next payout frees up</dd></div>
+      </dl>
+      <p class="doc-p">Creating an account doesn't need tBNB.</p>
+    </section>
+
+    <section class="doc-sec" id="rpc" aria-labelledby="rpc-h">
+      <h2 id="rpc-h">Public RPC limits</h2>
+      <p class="doc-p">The public RPC serves reads, <code>eth_call</code> and <code>eth_estimateGas</code>. It doesn't accept raw transactions; send UserOperations to the bundler instead. <code>eth_getLogs</code> covers at most 5,000 blocks per call. Requests are rate-limited per network.</p>
+    </section>
+
+    <section class="doc-sec" id="resets" aria-labelledby="resets-h">
+      <h2 id="resets-h">Resets and changes</h2>
+      <p class="doc-p">This is a devnet. It may reset without notice, which wipes balances and accounts; contract addresses are re-published here and in <code>/api/config</code> after a reset. PR #3917 is a draft, so addresses, gas and input formats may change; the <a href="/board">board</a> re-checks them every 15 minutes.</p>
+    </section>
+
+    <section class="doc-sec" id="safety" aria-labelledby="safety-h">
+      <h2 id="safety-h">Safety</h2>
+      <aside class="callout danger">
+        <p class="callout-k">Devnet addresses look like mainnet addresses</p>
+        <p>PQLane account addresses look exactly like mainnet addresses, and CREATE2 makes them predictable. Never send mainnet BNB or tokens to them. Nothing here has been audited.</p>
+      </aside>
+    </section>
+  </article>
+</div>

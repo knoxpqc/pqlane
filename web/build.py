@@ -42,7 +42,7 @@ SHELL = """<!doctype html>
 <div class="site-top">
 <header class="site-head"><div class="wrap">
 <a class="wordmark" href="/" aria-label="PQLane devnet, home">{mark}PQLane <span>devnet</span></a>
-<nav class="site-nav" aria-label="Main">{nav}</nav>
+<nav class="site-nav" aria-label="Main"><a class="nav-try" href="/try"{try_current}>Try it</a>{nav}</nav>
 <div class="site-extra">
 <a class="lane-status" id="lane-status" href="/board" data-state="checking"><span class="status-dot" aria-hidden="true"></span><span class="lane-status-text">Checking…</span></a>
 <a class="site-source" href="https://x.com/PQLaneHQ">@PQLaneHQ</a>
