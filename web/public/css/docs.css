@@ -239,3 +239,16 @@ pre .t-a { color: var(--slh); }
 .terms .doc-sec { padding-top: 2.25rem; }
 .terms .doc-sec + .doc-sec { margin-top: 2.25rem; }
 .terms .doc h2 { font-size: clamp(1.35rem, 2vw, 1.65rem); margin-bottom: 0.9rem; }
+
+/* ---------- Simplified Chinese ---------- */
+:lang(zh) .doc-head h1 { font-weight: 900; letter-spacing: 0.02em; font-size: clamp(2.4rem, 5.4vw, 4.1rem); }
+:lang(zh) .doc h2 { font-weight: 800; letter-spacing: 0.01em; }
+:lang(zh) .terms .doc h2 { font-weight: 800; }
+:lang(zh) .doc h3 { font-weight: 700; }
+:lang(zh) .terms-sum dt, :lang(zh) .nf-k { font-weight: 800; letter-spacing: 0.02em; }
+:lang(zh) .callout .callout-k { font-weight: 700; }
+:lang(zh) .nf-line { font-weight: 500; }
+@media (max-width: 680px) {
+  :lang(zh) .pc-table td:nth-child(4)::before { content: "总长 "; }
+}
+:lang(zh) .copy-row, :lang(zh) .row-link { white-space: nowrap; }

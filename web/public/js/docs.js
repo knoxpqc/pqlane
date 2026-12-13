@@ -1,5 +1,5 @@
 // Docs, terms and 404: config values, copy buttons, heading anchors, scroll-spy table of contents.
-import { getJson, fillOrigin, wireCopy } from "/js/common.js";
+import { getJson, fillOrigin, wireCopy, t, link } from "/js/common.js";
 
 fillOrigin();
 wireCopy();
@@ -13,14 +13,14 @@ document.addEventListener("click", async (e) => {
   if (!btn) return;
   const text = btn.dataset.copy ?? btn.parentElement.querySelector(".ckv-v")?.textContent.trim() ?? "";
   const label = btn.dataset.label ?? (btn.dataset.label = btn.textContent);
-  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; btn.classList.add("done"); }
-  catch { btn.textContent = "Select and copy"; }
+  try { await navigator.clipboard.writeText(text); btn.textContent = t("Copied", "已复制"); btn.classList.add("done"); }
+  catch { btn.textContent = t("Select and copy", "请手动选择复制"); }
   clearTimeout(btn._t);
   btn._t = setTimeout(() => { btn.textContent = label; btn.classList.remove("done"); }, 1600);
 });
 for (const btn of $$(".ckv .copy-row:not([aria-label])")) {
   const dt = btn.closest("div")?.querySelector("dt");
-  if (dt) btn.setAttribute("aria-label", `Copy ${dt.textContent}`);
+  if (dt) btn.setAttribute("aria-label", t(`Copy ${dt.textContent}`, `复制${/^[\x21-\x7e]/.test(dt.textContent) ? " " : ""}${dt.textContent}`));
 }
 
 // ---------- heading anchors ----------
@@ -30,7 +30,7 @@ for (const h of $$(".doc h2[id], .doc h3[id]")) {
   a.className = "anchor";
   a.href = `#${target}`;
   a.textContent = "#";
-  a.setAttribute("aria-label", `Link to “${h.textContent}”`);
+  a.setAttribute("aria-label", t(`Link to “${h.textContent}”`, `链接到「${h.textContent}」`));
   h.append(a);
 }
 
@@ -89,7 +89,7 @@ if (document.querySelector("[data-cfg], [data-cfg-copy], [data-cfg-href], #d-cha
     const set = (id, v) => { const n = document.getElementById(id); if (n && v != null) n.textContent = v; };
     for (const n of $$("[data-cfg]")) { const v = pick(cfg, n.dataset.cfg); if (v != null) n.textContent = String(v); }
     for (const n of $$("[data-cfg-copy]")) { const v = pick(cfg, n.dataset.cfgCopy); if (v) n.dataset.copy = v; }
-    for (const n of $$("[data-cfg-href]")) { const v = pick(cfg, n.dataset.cfgHref); if (v) n.href = `/explorer?q=${encodeURIComponent(v)}`; }
+    for (const n of $$("[data-cfg-href]")) { const v = pick(cfg, n.dataset.cfgHref); if (v) n.href = link(`/explorer?q=${encodeURIComponent(v)}`); }
     set("d-chain", String(cfg.chainId));
     set("d-ep", cfg.entryPoint);
     set("d-factory", cfg.factory);
@@ -97,6 +97,6 @@ if (document.querySelector("[data-cfg], [data-cfg-copy], [data-cfg-href], #d-cha
     set("d-quota", String(cfg.policy.opsPerAccountPerDay));
     set("d-faucet", cfg.policy.faucetAmount);
   } catch {
-    for (const n of $$("[data-cfg]")) if (n.textContent === "…") n.textContent = "Unavailable: see /api/config";
+    for (const n of $$("[data-cfg]")) if (n.textContent === "…") n.textContent = t("Unavailable: see /api/config", "暂不可用：请查看 /api/config");
   }
 }

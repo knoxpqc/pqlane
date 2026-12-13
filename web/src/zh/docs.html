@@ -1,0 +1,241 @@
+title: PQLane 文档
+description: PQLane 后量子 BNB 智能链开发网的网络参数、合约地址、预编译合约输入格式与代付流程。
+nav: docs
+script: /js/docs.js
+style: /css/docs.css
+---
+<header class="page-head doc-head">
+  <div class="wrap">
+    <h1>文档</h1>
+    <p class="lede">将你自己的钱包或工具接入 PQLane 所需的全部信息：服务端点、合约、预编译合约格式，以及代付操作流程。</p>
+    <dl class="doc-facts">
+      <div><dt>链 ID</dt><dd class="num" data-cfg="chainId">714</dd></div>
+      <div><dt>EntryPoint</dt><dd class="num">v0.8</dd></div>
+      <div><dt>节点</dt><dd class="num">PR #3917 @ 24f83b2</dd></div>
+      <div><dt>预编译合约</dt><dd class="num"><span class="dot ml" aria-hidden="true"></span>0x71 <span class="dot slh" aria-hidden="true"></span>0x72</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="wrap doc-layout">
+  <nav class="doc-toc" aria-label="本页内容">
+    <details class="toc-box" open>
+      <summary><span class="toc-k">本页内容</span><span class="toc-current" aria-hidden="true">快速开始</span></summary>
+      <ol class="toc-list">
+        <li><a href="#quickstart">快速开始</a></li>
+        <li><a href="#network">网络</a></li>
+        <li><a href="#contracts">合约</a></li>
+        <li><a href="#precompiles">预编译合约</a></li>
+        <li><a href="#sponsorship">代付操作</a></li>
+        <li><a href="#own-client">自行编写客户端</a>
+          <ol>
+            <li><a href="#own-account">账户地址与部署</a></li>
+            <li><a href="#own-signature">调用与签名</a></li>
+            <li><a href="#own-paymaster">Paymaster 响应</a></li>
+            <li><a href="#own-bundler">Bundler 方法</a></li>
+            <li><a href="#own-health">服务是否在线？</a></li>
+          </ol>
+        </li>
+        <li><a href="#faucet">水龙头</a></li>
+        <li><a href="#rpc">公共 RPC 限制</a></li>
+        <li><a href="#resets">重置与变更</a></li>
+        <li><a href="#safety">安全须知</a></li>
+      </ol>
+      <p class="toc-foot"><a href="/api/config">/api/config</a> <span class="dim">是本页所有参数的权威来源。</span></p>
+    </details>
+  </nav>
+
+  <article class="doc">
+    <section class="doc-sec" id="quickstart" aria-labelledby="quickstart-h">
+      <h2 id="quickstart-h">快速开始</h2>
+      <p class="doc-p">钱包或 SDK 所需的四项参数，外加一条在终端里跑完整个流程的命令。</p>
+      <div class="panel qs">
+        <div class="panel-head"><h3>连接</h3><span>开发网 tBNB 没有任何价值</span></div>
+        <dl class="ckv">
+          <div><dt>RPC</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/rpc</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>链 ID</dt><dd><code class="ckv-v" data-cfg="chainId">714</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>Bundler</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/bundler</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>EntryPoint v0.8</dt><dd><code class="ckv-v" data-cfg="entryPoint">…</code><button type="button" class="copy-row">复制</button></dd></div>
+        </dl>
+        <div class="qs-cli">
+          <p class="label">生成密钥、获取账户并发送一笔代付转账</p>
+          <div class="copyable"><pre><span class="c"># ML-DSA-44；如需另一种方案，改用 slh-dsa-sha2-128s</span>
+<span class="t-k">npx</span> -y <span class="t-s"><span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz</span> try <span class="t-a">ml-dsa-44</span></pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-sec" id="network" aria-labelledby="network-h">
+      <h2 id="network-h">网络</h2>
+      <div class="panel">
+        <dl class="ckv">
+          <div><dt>链 ID</dt><dd><code class="ckv-v" id="d-chain" data-cfg="chainId">…</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>代币</dt><dd><span class="ckv-t">tBNB <span class="muted">（仅限开发网，没有任何价值）</span></span></dd></div>
+          <div><dt>RPC</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/rpc</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>Bundler</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/bundler</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>Paymaster</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/paymaster</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>水龙头</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/faucet</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>配置（JSON）</dt><dd><code class="ckv-v"><span class="lane-origin"></span>/api/config</code><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>节点</dt><dd><span class="ckv-t">bnb-chain/bsc PR #3917，提交 <code>24f83b2</code>，另加 <code>--override.ptolemypq</code> 参数用于设定硬分叉激活时间</span></dd></div>
+          <div><dt>出块时间</dt><dd><span class="ckv-t">不到 1 秒，单验证者</span></dd></div>
+          <div><dt>源代码</dt><dd><span class="ckv-t"><a href="https://github.com/knoxpqc/pqlane">github.com/knoxpqc/pqlane</a></span></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="doc-sec" id="contracts" aria-labelledby="contracts-h">
+      <h2 id="contracts-h">合约</h2>
+      <div class="panel">
+        <dl class="ckv ckv-addr">
+          <div><dt>EntryPoint v0.8</dt><dd><code class="ckv-v hex" id="d-ep" data-cfg="entryPoint">…</code><a class="row-link" data-cfg-href="entryPoint" href="/explorer">浏览器</a><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>PQAccountFactory</dt><dd><code class="ckv-v hex" id="d-factory" data-cfg="factory">…</code><a class="row-link" data-cfg-href="factory" href="/explorer">浏览器</a><button type="button" class="copy-row">复制</button></dd></div>
+          <div><dt>PQLane Paymaster</dt><dd><code class="ckv-v hex" id="d-pm" data-cfg="paymaster">…</code><a class="row-link" data-cfg-href="paymaster" href="/explorer">浏览器</a><button type="button" class="copy-row">复制</button></dd></div>
+        </dl>
+      </div>
+      <p class="doc-note">EntryPoint 为官方 v0.8 版本，部署在其常用地址。账户合约和工厂合约是 BNB Chain 的演示合约，未作任何改动。Paymaster 由 PQLane 自行开发。</p>
+    </section>
+
+    <section class="doc-sec" id="precompiles" aria-labelledby="precompiles-h">
+      <h2 id="precompiles-h">预编译合约</h2>
+      <p class="doc-p">两者都返回一个 32 字节的字：签名有效时为 1，否则为 0；输入长度不对时同样返回 0。它们永远不会 revert。</p>
+      <div class="panel table-scroll doc-wide">
+        <table class="pc-table">
+          <thead><tr><th scope="col">地址</th><th scope="col">方案</th><th scope="col">输入（按顺序，单位：字节）</th><th scope="col" class="num">总长</th><th scope="col" class="num">Gas</th><th scope="col"><span class="visually-hidden">复制地址</span></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code class="pc-addr">0x71</code></td>
+              <td class="nowrap"><span class="dot ml" aria-hidden="true"></span>ML-DSA-44<span class="pc-std">FIPS 204，基于格</span></td>
+              <td>
+                <span class="pc-parts">公钥 <b>1,312</b> <i>‖</i> 消息 <b>32</b> <i>‖</i> 签名 <b>2,420</b></span>
+                <span class="pc-bar ml" aria-hidden="true"><span class="s-pk1312"></span><span class="s-msg"></span><span class="s-sig2420"></span><span class="s-pad3764"></span></span>
+              </td>
+              <td class="num nowrap">3,764 字节</td>
+              <td class="num">10,000</td>
+              <td><button type="button" class="copy-row" data-copy="0x0000000000000000000000000000000000000071" data-cfg-copy="precompiles.ml-dsa-44" aria-label="复制 ML-DSA-44 预编译合约地址">复制</button></td>
+            </tr>
+            <tr>
+              <td><code class="pc-addr">0x72</code></td>
+              <td class="nowrap"><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s<span class="pc-std">FIPS 205，基于哈希</span></td>
+              <td>
+                <span class="pc-parts">公钥 <b>32</b> <i>‖</i> 消息 <b>32</b> <i>‖</i> 签名 <b>7,856</b></span>
+                <span class="pc-bar slh" aria-hidden="true"><span class="s-pk32"></span><span class="s-msg"></span><span class="s-sig7856"></span></span>
+              </td>
+              <td class="num nowrap">7,920 字节</td>
+              <td class="num">60,000</td>
+              <td><button type="button" class="copy-row" data-copy="0x0000000000000000000000000000000000000072" data-cfg-copy="precompiles.slh-dsa-sha2-128s" aria-label="复制 SLH-DSA-SHA2-128s 预编译合约地址">复制</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="pc-legend"><span><i class="lg-pk"></i>公钥</span><span><i class="lg-msg"></i>消息（32 字节哈希）</span><span><i class="lg-sig"></i>签名</span><span class="dim">各条长度按同一字节比例绘制。</span></p>
+      </div>
+      <aside class="callout">
+        <p class="callout-k">地址不一致</p>
+        <p>BEP-736 草案中这两个预编译合约的地址为 <code>0x101</code> 和 <code>0x102</code>，而 PR #3917 使用的是 <code>0x71</code> 和 <code>0x72</code>。请从 <code>/api/config</code> 读取地址，不要硬编码。</p>
+      </aside>
+    </section>
+
+    <section class="doc-sec" id="sponsorship" aria-labelledby="sponsorship-h">
+      <h2 id="sponsorship-h">代付操作</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><div>构建操作时使用占位签名：内容为你真实的公钥，后接全零字节，这样 Gas 估算时会实际执行预编译合约。</div></li>
+        <li><span class="step-n">2</span><div>签名之前，先在 Paymaster 上调用 <code>pm_sponsorUserOperation(userOp, entryPoint)</code>。响应会填入各项 Gas 上限和 Paymaster 字段。</div></li>
+        <li><span class="step-n">3</span><div>用你的后量子密钥对 EntryPoint 的 <code>userOpHash</code> 签名，然后将操作发送给 Bundler。</div></li>
+      </ol>
+      <dl class="limits">
+        <div><dt>每个账户</dt><dd><b class="num"><span id="d-quota">5</span></b> 次代付操作 / 天（UTC）</dd></div>
+        <div><dt>每个网络</dt><dd><b class="num" data-cfg="policy.opsPerNetworkPerDay">30</b> 次代付操作 / 天</dd></div>
+        <div><dt>有效期</dt><dd><b class="num">5</b> 分钟 / 每次代付</dd></div>
+      </dl>
+      <ul class="doc-list">
+        <li>仅代付 <code>PQAccount.execute(recipient, amount)</code> 调用，且仅限由 PQLane 工厂合约创建的账户。</li>
+        <li>公共 Bundler 只接受使用 PQLane Paymaster 的操作。</li>
+      </ul>
+      <p class="doc-p"><a href="/try">立即体验页面</a>和命令行客户端会替你完成以上全部步骤。该客户端是一个小型 ES 模块：<a href="/cli/pqlane-0.1.0.tgz">pqlane-0.1.0.tgz</a>（其中的 <code>pqlane.mjs</code> 是下文所有内容的参考实现；运行 <code>pqlane help</code> 查看 CLI 用法）。</p>
+    </section>
+
+    <section class="doc-sec" id="own-client" aria-labelledby="own-client-h">
+      <h2 id="own-client-h">自行编写客户端</h2>
+
+      <h3 id="own-account">账户地址与部署</h3>
+      <div class="copyable doc-wide"><pre><span class="c">// PQAccountFactory</span>
+<span class="t-k">function</span> <span class="t-f">getAddress</span>(<span class="t-t">uint8</span> algorithm, <span class="t-t">bytes32</span> ownerKeyHash, <span class="t-t">bytes32</span> salt) <span class="t-k">view returns</span> (<span class="t-t">address</span>)
+<span class="t-k">function</span> <span class="t-f">createAccount</span>(<span class="t-t">uint8</span> algorithm, <span class="t-t">bytes32</span> ownerKeyHash, <span class="t-t">bytes32</span> salt) <span class="t-k">returns</span> (<span class="t-t">address</span>)</pre></div>
+      <ul class="doc-list">
+        <li><code>algorithm</code>：ML-DSA-44 为 <code>0</code>，SLH-DSA-SHA2-128s 为 <code>1</code>。</li>
+        <li><code>ownerKeyHash</code> = <code>keccak256(publicKey)</code>，对原始公钥字节（1,312 或 32 字节）计算。<code>salt</code> 可取任意值；客户端使用 0，因此一个密钥对应一个地址。</li>
+        <li>账户的第一笔操作需将 <code>factory</code> 设为工厂合约地址，<code>factoryData</code> 设为 <code>createAccount</code> 的 calldata（即 v0.8 中拆分后的 <code>initCode</code>）。之后的操作两者都不要填。</li>
+      </ul>
+
+      <h3 id="own-signature">调用与签名</h3>
+      <ul class="doc-list">
+        <li><code>callData</code> 为 <code>execute(address recipient, uint256 amount)</code>。创建账户就是一次 amount 为 0 的调用。</li>
+        <li><code>signature</code> 字段是公钥与签名的直接拼接，不做 ABI 编码。</li>
+        <li>消息就是 32 字节的 EntryPoint v0.8 <code>userOpHash</code> 本身，采用标准 FIPS 204 / FIPS 205 签名（不预哈希，上下文字符串为空），即 <code>@noble/post-quantum</code> 的 <code>sign</code> 的默认行为。随机签名和确定性签名都能通过验证。账户以 <code>publicKey ‖ userOpHash ‖ signature</code> 调用预编译合约。</li>
+      </ul>
+      <div class="panel table-scroll doc-wide">
+        <table>
+          <thead><tr><th scope="col">方案</th><th scope="col" class="num">公钥</th><th scope="col" class="num">签名</th><th scope="col" class="num"><code>signature</code> 字段</th><th scope="col"><code>algorithm</code></th></tr></thead>
+          <tbody>
+            <tr><td><span class="dot ml" aria-hidden="true"></span>ML-DSA-44</td><td class="num">1,312</td><td class="num">2,420</td><td class="num">3,732 字节</td><td class="num">0</td></tr>
+            <tr><td><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s</td><td class="num">32</td><td class="num">7,856</td><td class="num">7,888 字节</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="own-paymaster">Paymaster 响应</h3>
+      <p class="doc-p"><code>pm_sponsorUserOperation</code> 返回以下字段（十六进制字符串），需原样填入操作：</p>
+      <div class="field-grid doc-wide">
+        <code>callGasLimit</code><code>verificationGasLimit</code><code>preVerificationGas</code><code>paymaster</code><code>paymasterVerificationGasLimit</code><code>paymasterPostOpGasLimit</code><code>paymasterData</code><code>maxFeePerGas</code><code>maxPriorityFeePerGas</code>
+      </div>
+      <p class="doc-p">响应中还包含 <code>validUntil</code>（Unix 秒）和 <code>quota</code>（<code>{used, limit}</code>），这两项不属于操作字段。<code>pm_getQuota(address)</code> 返回该账户的配额。</p>
+      <aside class="callout warn">
+        <p class="callout-k">代付后不要再修改操作</p>
+        <p>获得代付后，除 <code>signature</code> 外不要修改操作的任何字段，否则 Paymaster 签名将不再匹配。</p>
+      </aside>
+
+      <h3 id="own-bundler">Bundler 方法</h3>
+      <div class="field-grid doc-wide">
+        <code>eth_sendUserOperation</code><code>eth_estimateUserOperationGas</code><code>eth_getUserOperationReceipt</code><code>eth_getUserOperationByHash</code><code>eth_supportedEntryPoints</code><code>eth_chainId</code>
+      </div>
+      <p class="doc-p">操作必须使用 PQLane Paymaster。</p>
+
+      <h3 id="own-health">服务是否在线？</h3>
+      <div class="copyable doc-wide"><pre><span class="t-k">curl</span> <span class="t-s"><span class="lane-origin"></span>/api/health</span>
+<span class="c"># → {"ok", "problem", "head", "secondsSinceBlock", "bundler"}</span></pre></div>
+      <p class="doc-p"><code>GET /api/health</code> 返回 <code>{"ok", "problem", "head", "secondsSinceBlock", "bundler"}</code>；当 <code>ok</code> 为 false 时，<code>problem</code> 会用通俗语言说明原因。</p>
+    </section>
+
+    <section class="doc-sec" id="faucet" aria-labelledby="faucet-h">
+      <h2 id="faucet-h">水龙头</h2>
+      <ol class="steps">
+        <li><span class="step-n">1</span><div>通过 <code>GET /faucet/challenge</code> 获取挑战值。</div></li>
+        <li><span class="step-n">2</span><div>找到一个 nonce，使 <code>sha256("challenge:nonce")</code> 以所要求数量的零比特开头。<code>nonce</code> 为 JSON 数字。</div></li>
+        <li><span class="step-n">3</span><div>以 <code>{"address", "challenge", "nonce"}</code> 调用 <code>POST /faucet</code>。</div></li>
+      </ol>
+      <dl class="limits">
+        <div><dt>每个地址</dt><dd><b class="num"><span id="d-faucet">0.05</span> tBNB</b> 每 24 小时一次</dd></div>
+        <div><dt>每个网络</dt><dd><b class="num" data-cfg="policy.faucetPerNetworkPerDay">6</b> 次发放（以你的公网 IP 计）</dd></div>
+        <div><dt>拒绝</dt><dd><b class="num">HTTP 429</b><code>error</code> 字段会说明何时可再次领取</dd></div>
+      </dl>
+      <p class="doc-p">创建账户不需要 tBNB。</p>
+    </section>
+
+    <section class="doc-sec" id="rpc" aria-labelledby="rpc-h">
+      <h2 id="rpc-h">公共 RPC 限制</h2>
+      <p class="doc-p">公共 RPC 支持读取类请求、<code>eth_call</code> 和 <code>eth_estimateGas</code>，不接受原始交易；请将 UserOperation 发送给 Bundler。<code>eth_getLogs</code> 每次调用最多覆盖 5,000 个区块。请求按网络限速。</p>
+    </section>
+
+    <section class="doc-sec" id="resets" aria-labelledby="resets-h">
+      <h2 id="resets-h">重置与变更</h2>
+      <p class="doc-p">这是一个开发网，可能随时重置且不另行通知，重置会清空余额和账户；重置后，合约地址会重新公布在本页和 <code>/api/config</code> 中。PR #3917 仍是草案，地址、Gas 和输入格式都可能变化；<a href="/board">看板</a>每 15 分钟重新检查一次。</p>
+    </section>
+
+    <section class="doc-sec" id="safety" aria-labelledby="safety-h">
+      <h2 id="safety-h">安全须知</h2>
+      <aside class="callout danger">
+        <p class="callout-k">开发网地址与主网地址外观相同</p>
+        <p>PQLane 账户地址与主网地址看起来完全一样，而且 CREATE2 使其可以被预先算出。切勿向这些地址发送主网 BNB 或任何代币。这里的任何内容均未经审计。</p>
+      </aside>
+    </section>
+  </article>
+</div>
