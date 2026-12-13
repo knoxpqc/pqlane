@@ -227,7 +227,7 @@ input:focus-visible, textarea:focus-visible { outline: 2px solid var(--signal); 
 .site-foot { margin-top: 6rem; border-top: 1px solid var(--line); background: var(--ink-1); color: var(--steel); font-size: 0.86rem; }
 .foot-grid { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 2.5rem; padding-top: 3rem; padding-bottom: 2.5rem; }
 .foot-brand .wordmark { font-size: 1.3rem; margin-bottom: 1rem; }
-.foot-brand p { max-width: 30rem; }
+.foot-brand p { max-width: 30rem; text-wrap: pretty; }
 .foot-col h2 { font: 500 var(--t-2)/1.3 var(--mono); color: var(--steel-2); letter-spacing: 0.02em; margin-bottom: 0.9rem; font-stretch: 100%; }
 .foot-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .foot-col a { text-decoration: none; color: var(--bone); }

@@ -114,7 +114,7 @@ export function byteField(root, bands, { rate = 9000, animate = true } = {}) {
   });
   root.replaceChildren(...items.map((i) => i.row));
   root.setAttribute("role", "img");
-  root.setAttribute("aria-label", items.map((i) => t(`${i.label}: ${fmt(i.bytes.length)} bytes`, `${i.label}：${fmt(i.bytes.length)} 字节`)).join("; ") + t(". One square per byte.", "。每个方块代表一个字节。"));
+  root.setAttribute("aria-label", items.map((i) => t(`${i.label}: ${fmt(i.bytes.length)} bytes`, `${i.label}：${fmt(i.bytes.length)} 字节`)).join(t("; ", "；")) + t(". One square per byte.", "。每个方块代表一个字节。"));
 
   const draw = (fraction) => {
     const width = items[0].canvas.parentElement.clientWidth;

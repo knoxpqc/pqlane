@@ -1,0 +1,223 @@
+title: 立即体验 PQLane：发送一笔后量子交易
+description: 在浏览器中生成 ML-DSA-44 或 SLH-DSA 密钥，在 PQLane 开发网上获得一个智能账户，并发送一笔由 Paymaster 代付、经 BSC 后量子预编译合约验证的转账。约一分钟完成，无需安装任何软件。
+nav: try
+script: /js/try.bundle.js
+style: /css/try.css
+---
+<section class="page-head try-head">
+  <div class="wrap try-head-grid">
+    <div>
+      <h1>发送一笔后量子交易</h1>
+      <p class="lede">浏览器生成后量子密钥，Paymaster 代付 Gas，Bundler 把你的操作打包上链。四个步骤，约一分钟。密钥只存在于当前标签页，关闭或刷新页面即被丢弃。</p>
+    </div>
+    <dl class="try-spec" aria-label="本次运行使用的配置">
+      <div><dt>网络</dt><dd>PQLane 开发网 <span class="dim">链 ID 714</span></dd></div>
+      <div><dt>账户</dt><dd>ERC-4337，由后量子密钥控制</dd></div>
+      <div><dt>验证器</dt><dd><span class="num">0x71</span> <span class="dim">或</span> <span class="num">0x72</span> 预编译合约</dd></div>
+      <div><dt>Gas</dt><dd>由 Paymaster 代付</dd></div>
+      <div><dt>密钥保管</dt><dd>仅限当前标签页</dd></div>
+    </dl>
+  </div>
+</section>
+
+<div class="wrap">
+  <noscript><p class="error-text try-noscript">本页面需要 JavaScript 来生成密钥和签名。请改用下方的命令行版本。</p></noscript>
+  <div class="ticket">
+    <section class="ticket-steps" aria-labelledby="steps-h">
+      <h2 class="visually-hidden" id="steps-h">步骤</h2>
+      <ol class="rail" id="steps">
+        <li class="step" data-state="active" id="step-scheme" aria-labelledby="h-scheme">
+          <div class="step-mark" aria-hidden="true"><span class="step-n">1</span></div>
+          <div class="step-main">
+            <header class="step-head">
+              <h3 id="h-scheme">选择签名方案并生成密钥</h3>
+              <span class="step-tag" data-tag>就绪</span>
+              <span class="step-time num" data-time></span>
+            </header>
+            <div class="step-body">
+              <fieldset class="schemes" id="schemes">
+                <legend class="visually-hidden">签名方案</legend>
+                <label class="scheme-card ml">
+                  <input type="radio" name="scheme" value="ml-dsa-44" checked>
+                  <span class="sc-top"><span class="sc-radio" aria-hidden="true"></span><span class="sc-name"><span class="dot ml" aria-hidden="true"></span>ML-DSA-44</span><span class="sc-std">FIPS 204</span></span>
+                  <span class="sc-line">基于格，签名速度快。</span>
+                  <span class="sc-figs">
+                    <span><span class="label">签名</span><b class="num">2,420 B</b></span>
+                    <span><span class="label">公钥</span><b class="num">1,312 B</b></span>
+                    <span><span class="label">验证 Gas</span><b class="num">10,000</b></span>
+                  </span>
+                  <span class="sc-bar" aria-hidden="true"><i></i></span>
+                  <span class="sc-foot"><span>签名字段 <b class="num">3,732 B</b></span><span>预编译合约 <b class="num">0x71</b></span></span>
+                </label>
+                <label class="scheme-card slh">
+                  <input type="radio" name="scheme" value="slh-dsa-sha2-128s">
+                  <span class="sc-top"><span class="sc-radio" aria-hidden="true"></span><span class="sc-name"><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s</span><span class="sc-std">FIPS 205</span></span>
+                  <span class="sc-line">基于哈希，签名需要几秒。</span>
+                  <span class="sc-figs">
+                    <span><span class="label">签名</span><b class="num">7,856 B</b></span>
+                    <span><span class="label">公钥</span><b class="num">32 B</b></span>
+                    <span><span class="label">验证 Gas</span><b class="num">60,000</b></span>
+                  </span>
+                  <span class="sc-bar" aria-hidden="true"><i></i></span>
+                  <span class="sc-foot"><span>签名字段 <b class="num">7,888 B</b></span><span>预编译合约 <b class="num">0x72</b></span></span>
+                </label>
+              </fieldset>
+              <p class="step-note" id="scheme-note">基于格。公钥 1,312 字节，签名 2,420 字节；签名速度快。</p>
+              <div class="step-actions"><button class="btn large" type="button" id="btn-key">生成密钥</button></div>
+              <div class="out" id="out-key" aria-live="polite"></div>
+            </div>
+          </div>
+        </li>
+        <li class="step" data-state="pending" id="step-faucet" aria-labelledby="h-faucet">
+          <div class="step-mark" aria-hidden="true"><span class="step-n">2</span></div>
+          <div class="step-main">
+            <header class="step-head">
+              <h3 id="h-faucet">领取开发网 tBNB</h3>
+              <span class="step-tag" data-tag>未开始</span>
+              <span class="step-time num" data-time></span>
+            </header>
+            <div class="step-body">
+              <p class="step-note">第 4 步转账需要少量 tBNB；创建账户本身免费。领取前，水龙头会让你的浏览器先完成一道简短的工作量证明题，以防机器人刷取。</p>
+              <div class="pow" id="pow" hidden>
+                <div class="pow-row"><span class="label">工作量证明</span><span class="num" id="pow-text">已尝试 0 次</span></div>
+                <div class="pow-bar" aria-hidden="true"><i id="pow-fill"></i></div>
+              </div>
+              <div class="step-actions"><button class="btn" type="button" id="btn-faucet" disabled>领取 0.05 tBNB</button></div>
+              <div class="out" id="out-faucet" aria-live="polite"></div>
+            </div>
+          </div>
+        </li>
+        <li class="step" data-state="pending" id="step-create" aria-labelledby="h-create">
+          <div class="step-mark" aria-hidden="true"><span class="step-n">3</span></div>
+          <div class="step-main">
+            <header class="step-head">
+              <h3 id="h-create">创建账户</h3>
+              <span class="step-tag" data-tag>未开始</span>
+              <span class="step-time num" data-time></span>
+            </header>
+            <div class="step-body">
+              <p class="step-note">第一笔操作会部署你的账户，并用你的后量子密钥签名。Gas 由 Paymaster 代付。</p>
+              <ol class="stages" id="stages-create" aria-label="本次操作的进度">
+                <li data-stage="sponsoring">Paymaster</li><li data-stage="signing">后量子签名</li><li data-stage="sending">Bundler</li><li data-stage="waiting">出块</li>
+              </ol>
+              <div class="step-actions"><button class="btn" type="button" id="btn-create" disabled>创建账户</button></div>
+              <div class="out" id="out-create" aria-live="polite"></div>
+            </div>
+          </div>
+        </li>
+        <li class="step" data-state="pending" id="step-send" aria-labelledby="h-send">
+          <div class="step-mark" aria-hidden="true"><span class="step-n">4</span></div>
+          <div class="step-main">
+            <header class="step-head">
+              <h3 id="h-send">发送 tBNB</h3>
+              <span class="step-tag" data-tag>未开始</span>
+              <span class="step-time num" data-time></span>
+            </header>
+            <div class="step-body">
+              <p class="step-note">从你的账户转出 0.01 tBNB。收款地址保持默认即可，系统会发往一个新生成的一次性地址。</p>
+              <ol class="stages" id="stages-send" aria-label="本次操作的进度">
+                <li data-stage="sponsoring">Paymaster</li><li data-stage="signing">后量子签名</li><li data-stage="sending">Bundler</li><li data-stage="waiting">出块</li>
+              </ol>
+              <div class="send-row">
+                <div class="send-field">
+                  <label class="label" for="recipient">收款地址</label>
+                  <input id="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" disabled>
+                </div>
+                <div class="send-amt"><span class="label">金额</span><b class="num">0.01 tBNB</b></div>
+                <button class="btn" type="button" id="btn-send" disabled>发送 0.01 tBNB</button>
+              </div>
+              <div class="out" id="out-send" aria-live="polite"></div>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <aside class="receipt" id="receipt" aria-labelledby="receipt-h" data-state="idle">
+      <div class="rc-head">
+        <h2 id="receipt-h">执行回执</h2>
+        <span class="rc-state" id="rc-state" role="status">等待生成密钥</span>
+      </div>
+      <div class="rc-verified" id="rc-verified" hidden>
+        <span class="rc-check" aria-hidden="true"></span>
+        <div><strong>链上验证通过</strong><span id="rc-verified-text"></span></div>
+      </div>
+      <div class="rc-scroll">
+        <section class="rc-group" data-group="scheme" data-state="active" aria-label="密钥">
+          <h3 class="rc-gh"><span class="rc-gn">1</span>密钥<span class="rc-gt num" data-gtime></span></h3>
+          <dl class="rc">
+            <div><dt>签名方案</dt><dd id="rc-scheme"><span class="dot ml"></span>ML-DSA-44</dd></div>
+            <div><dt>预编译合约</dt><dd class="num" id="rc-precompile">0x71</dd></div>
+            <div><dt>公钥</dt><dd class="num" id="rc-pk">1,312 B</dd></div>
+            <div><dt>签名</dt><dd class="num" id="rc-sig">2,420 B</dd></div>
+            <div><dt>账户</dt><dd id="rc-account" class="rc-empty">–</dd></div>
+            <div><dt>所有者密钥哈希</dt><dd id="rc-keyhash" class="rc-empty">–</dd></div>
+          </dl>
+        </section>
+        <section class="rc-group" data-group="faucet" data-state="pending" aria-label="领取资金">
+          <h3 class="rc-gh"><span class="rc-gn">2</span>领取资金<span class="rc-gt num" data-gtime></span></h3>
+          <dl class="rc">
+            <div><dt>工作量证明</dt><dd id="rc-pow" class="rc-empty">–</dd></div>
+            <div><dt>水龙头交易</dt><dd id="rc-faucet-tx" class="rc-empty">–</dd></div>
+            <div><dt>余额</dt><dd id="rc-balance" class="rc-empty">–</dd></div>
+          </dl>
+        </section>
+        <section class="rc-group" data-group="create" data-state="pending" aria-label="创建账户">
+          <h3 class="rc-gh"><span class="rc-gn">3</span>创建账户<span class="rc-gt num" data-gtime></span></h3>
+          <dl class="rc">
+            <div><dt>UserOp 哈希</dt><dd id="rc-create-op" class="rc-empty">–</dd></div>
+            <div><dt>打包交易</dt><dd id="rc-create-tx" class="rc-empty">–</dd></div>
+            <div><dt>区块</dt><dd id="rc-create-block" class="rc-empty">–</dd></div>
+            <div><dt>Gas 用量</dt><dd id="rc-create-gas" class="rc-empty">–</dd></div>
+            <div><dt>打包后操作</dt><dd id="rc-create-packed" class="rc-empty">–</dd></div>
+            <div><dt>签名字段</dt><dd id="rc-create-sigb" class="rc-empty">–</dd></div>
+          </dl>
+        </section>
+        <section class="rc-group" data-group="send" data-state="pending" aria-label="转账">
+          <h3 class="rc-gh"><span class="rc-gn">4</span>转账<span class="rc-gt num" data-gtime></span></h3>
+          <dl class="rc">
+            <div><dt>UserOp 哈希</dt><dd id="rc-send-op" class="rc-empty">–</dd></div>
+            <div><dt>打包交易</dt><dd id="rc-send-tx" class="rc-empty">–</dd></div>
+            <div><dt>区块</dt><dd id="rc-send-block" class="rc-empty">–</dd></div>
+            <div><dt>Gas 用量</dt><dd id="rc-send-gas" class="rc-empty">–</dd></div>
+            <div><dt>收款地址</dt><dd id="rc-send-to" class="rc-empty">–</dd></div>
+            <div><dt>收款地址余额</dt><dd id="rc-send-bal" class="rc-empty">–</dd></div>
+          </dl>
+        </section>
+        <div class="rc-compare" id="rc-compare" hidden>
+          <h3 class="rc-gh">签名字段与 ECDSA 对比</h3>
+          <div class="rc-cmp-row"><span class="rc-cmp-k"><span class="dot ecdsa"></span>ECDSA</span><span class="rc-cmp-bar ecdsa"><i id="rc-cmp-ecdsa"></i></span><b class="num">65 B</b></div>
+          <div class="rc-cmp-row"><span class="rc-cmp-k" id="rc-cmp-name"><span class="dot ml"></span>你的</span><span class="rc-cmp-bar" id="rc-cmp-bar"><i></i></span><b class="num" id="rc-cmp-n">–</b></div>
+          <p class="rc-cmp-note" id="rc-cmp-note"></p>
+        </div>
+      </div>
+      <dl class="rc-foot">
+        <div><dt>总耗时</dt><dd class="num" id="rc-total">–</dd></div>
+        <div><dt>今日已代付</dt><dd class="num" id="rc-quota">–</dd></div>
+      </dl>
+    </aside>
+  </div>
+
+  <section class="try-more" aria-labelledby="cli-h">
+    <div class="panel cli-panel">
+      <div class="panel-head"><h2 id="cli-h">在终端中运行同样的流程</h2><span>Node.js 20.19+</span></div>
+      <div class="panel-body">
+        <p class="muted">依次执行上面的每一步，并输出浏览器链接。需要 Node.js 20.19 或更高版本。</p>
+        <div class="copyable"><pre><span class="c"># ML-DSA-44</span>
+npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try ml-dsa-44
+<span class="c"># SLH-DSA-SHA2-128s</span>
+npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try slh-dsa-sha2-128s</pre></div>
+      </div>
+    </div>
+    <div class="panel limits-panel">
+      <div class="panel-head"><h2>额度限制</h2><span>每天</span></div>
+      <dl class="kv limits">
+        <div><dt>水龙头</dt><dd>每个地址 <span class="num" id="lim-faucet-amt">0.05</span> tBNB，每个网络 <span class="num" id="lim-faucet-net">6</span> 次</dd></div>
+        <div><dt>Paymaster</dt><dd>每个账户 <span class="num" id="lim-ops-acct">5</span> 笔操作，每个网络 <span class="num" id="lim-ops-net">30</span> 笔</dd></div>
+        <div><dt>工作量证明</dt><dd>每次领取前需完成难度为 <span class="num" id="lim-pow">18</span> 比特的工作量证明</dd></div>
+        <div><dt>Bundler</dt><dd>接受超过常规 8,192 字节上限的操作；一笔 SLH-DSA 转账约 8.6 KB</dd></div>
+      </dl>
+      <p class="limits-note small dim">你的账户是一个 ERC-4337 智能账户，其所有者是一个后量子公钥。每笔操作都附带该公钥和一个新签名，账户通过 BSC 位于 <code>0x71</code> 或 <code>0x72</code> 的预编译合约进行验证。</p>
+    </div>
+  </section>
+</div>

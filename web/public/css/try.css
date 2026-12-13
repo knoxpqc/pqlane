@@ -252,3 +252,14 @@
 /* busy buttons read as working, not disabled */
 .btn[aria-busy="true"]:disabled { background: rgb(255 91 31 / 0.08); border-color: rgb(255 91 31 / 0.55); color: var(--signal-hi); cursor: progress; }
 .step-note#scheme-note { font-size: 0.86rem; }
+
+/* ---------- Simplified Chinese (/zh/try) ---------- */
+/* raw server/chain message shown under a translated explanation */
+.alert-raw { display: block; margin-top: 0.35rem; font: 400 0.8rem/1.5 var(--mono); color: #e7a3a3; }
+:lang(zh) .rc-group[data-state="pending"] .rc-gt::after, :lang(zh) .rc-group[data-state="active"]:not([data-group="scheme"]) .rc-gt::after { content: "未开始"; }
+:lang(zh) .rc-group[data-state="running"] .rc-gt::after { content: "进行中"; }
+:lang(zh) .rc-group[data-state="error"] .rc-gt:empty::after { content: "失败"; }
+:lang(zh) .step-head h3 { font-weight: 800; font-size: 1.22rem; }
+:lang(zh) .rc-head h2 { font-weight: 800; }
+:lang(zh) .rc-verified strong { font-size: 1.3rem; font-weight: 900; line-height: 1.15; letter-spacing: 0.02em; }
+:lang(zh) .step-tag, :lang(zh) .rc-state { letter-spacing: 0.04em; }
