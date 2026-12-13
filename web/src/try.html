@@ -1,79 +1,223 @@
 title: Try PQLane: send a post-quantum transaction
+description: Generate an ML-DSA-44 or SLH-DSA key in your browser, get a smart account on the PQLane devnet and send a sponsored transfer checked by BSC's post-quantum precompile. About a minute, nothing to install.
 nav: try
 script: /js/try.bundle.js
+style: /css/try.css
 ---
-<section class="hero">
-  <div class="wrap grid-2">
-    <div class="measure">
-      <h1>Send one in about a minute</h1>
-      <p class="lede">Your browser makes a post-quantum key, the paymaster covers gas, and the bundler puts your operation on the chain. The key lives only in this tab; closing or reloading it throws the key away.</p>
-    </div>
-    <div class="panel">
-      <h2 class="h-small">What happens</h2>
-      <p class="muted">Your account is an ERC-4337 smart account whose owner is a post-quantum public key. Every operation carries that key and a fresh signature, and the account checks it with BSC's precompile at <code>0x71</code> or <code>0x72</code>.</p>
-    </div>
-  </div>
-</section>
-
-<section aria-label="Steps">
-  <div class="wrap">
-    <noscript><p class="error-text">This page needs JavaScript to generate keys and sign. Use the command-line version below instead.</p></noscript>
-    <ol class="steps" id="steps">
-      <li class="step" data-state="active" id="step-scheme">
-        <div>
-          <h3>Choose a signature scheme</h3>
-          <div class="choice" role="radiogroup" aria-label="Signature scheme">
-            <label><input type="radio" name="scheme" value="ml-dsa-44" checked> <span><span class="dot ml"></span>ML-DSA-44</span></label>
-            <label><input type="radio" name="scheme" value="slh-dsa-sha2-128s"> <span><span class="dot slh"></span>SLH-DSA-SHA2-128s</span></label>
-          </div>
-          <p id="scheme-note">Lattice-based. 1,312-byte public key and 2,420-byte signature; signing is fast.</p>
-          <button class="btn" type="button" id="btn-key">Generate key</button>
-          <div class="out" id="out-key"></div>
-        </div>
-      </li>
-      <li class="step" data-state="pending" id="step-faucet">
-        <div>
-          <h3>Get devnet tBNB</h3>
-          <p>Your account needs a little tBNB to send in step 4; creating it is free. The faucet first asks your browser to solve a short puzzle, which keeps bots out.</p>
-          <button class="btn" type="button" id="btn-faucet" disabled>Get 0.05 tBNB</button>
-          <div class="out" id="out-faucet"></div>
-        </div>
-      </li>
-      <li class="step" data-state="pending" id="step-create">
-        <div>
-          <h3>Create the account</h3>
-          <p>The first operation deploys your account and is signed with your post-quantum key. The paymaster pays the gas.</p>
-          <button class="btn" type="button" id="btn-create" disabled>Create account</button>
-          <div class="out" id="out-create"></div>
-        </div>
-      </li>
-      <li class="step" data-state="pending" id="step-send">
-        <div>
-          <h3>Send tBNB</h3>
-          <p>Send 0.01 tBNB from your account. Leave the recipient as is to send to a fresh throwaway address.</p>
-          <div class="search">
-            <label class="visually-hidden" for="recipient">Recipient address</label>
-            <input id="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" disabled>
-            <button class="btn" type="button" id="btn-send" disabled>Send 0.01 tBNB</button>
-          </div>
-          <div class="out" id="out-send"></div>
-        </div>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<section aria-labelledby="cli-h">
-  <div class="wrap grid-2">
-    <div class="measure">
-      <h2 id="cli-h">The same flow from a terminal</h2>
-      <p>Runs every step above and prints links to the explorer. Needs Node.js 20.19 or later.</p>
-    </div>
+<section class="page-head try-head">
+  <div class="wrap try-head-grid">
     <div>
-      <div class="copyable"><pre><span class="c"># ML-DSA-44</span>
+      <h1>Send a post&#8209;quantum transaction</h1>
+      <p class="lede">Your browser makes a post-quantum key, the paymaster covers gas, and the bundler puts your operation on the chain. About a minute, four steps. The key lives only in this tab; closing or reloading it throws the key away.</p>
+    </div>
+    <dl class="try-spec" aria-label="What this run uses">
+      <div><dt>Network</dt><dd>PQLane devnet <span class="dim">chain 714</span></dd></div>
+      <div><dt>Account</dt><dd>ERC-4337, PQ key as owner</dd></div>
+      <div><dt>Verifier</dt><dd><span class="num">0x71</span> <span class="dim">or</span> <span class="num">0x72</span> precompile</dd></div>
+      <div><dt>Gas</dt><dd>Paid by the paymaster</dd></div>
+      <div><dt>Key custody</dt><dd>This tab only</dd></div>
+    </dl>
+  </div>
+</section>
+
+<div class="wrap">
+  <noscript><p class="error-text try-noscript">This page needs JavaScript to generate keys and sign. Use the command-line version below instead.</p></noscript>
+  <div class="ticket">
+    <section class="ticket-steps" aria-labelledby="steps-h">
+      <h2 class="visually-hidden" id="steps-h">Steps</h2>
+      <ol class="rail" id="steps">
+        <li class="step" data-state="active" id="step-scheme" aria-labelledby="h-scheme">
+          <div class="step-mark" aria-hidden="true"><span class="step-n">1</span></div>
+          <div class="step-main">
+            <header class="step-head">
+              <h3 id="h-scheme">Choose a scheme and generate a key</h3>
+              <span class="step-tag" data-tag>Ready</span>
+              <span class="step-time num" data-time></span>
+            </header>
+            <div class="step-body">
+              <fieldset class="schemes" id="schemes">
+                <legend class="visually-hidden">Signature scheme</legend>
+                <label class="scheme-card ml">
+                  <input type="radio" name="scheme" value="ml-dsa-44" checked>
+                  <span class="sc-top"><span class="sc-radio" aria-hidden="true"></span><span class="sc-name"><span class="dot ml" aria-hidden="true"></span>ML-DSA-44</span><span class="sc-std">FIPS 204</span></span>
+                  <span class="sc-line">Lattice-based. Signing is fast.</span>
+                  <span class="sc-figs">
+                    <span><span class="label">Signature</span><b class="num">2,420 B</b></span>
+                    <span><span class="label">Public key</span><b class="num">1,312 B</b></span>
+                    <span><span class="label">Verify gas</span><b class="num">10,000</b></span>
+                  </span>
+                  <span class="sc-bar" aria-hidden="true"><i></i></span>
+                  <span class="sc-foot"><span>Signature field <b class="num">3,732 B</b></span><span>Precompile <b class="num">0x71</b></span></span>
+                </label>
+                <label class="scheme-card slh">
+                  <input type="radio" name="scheme" value="slh-dsa-sha2-128s">
+                  <span class="sc-top"><span class="sc-radio" aria-hidden="true"></span><span class="sc-name"><span class="dot slh" aria-hidden="true"></span>SLH-DSA-SHA2-128s</span><span class="sc-std">FIPS 205</span></span>
+                  <span class="sc-line">Hash-based. Signing takes a few seconds.</span>
+                  <span class="sc-figs">
+                    <span><span class="label">Signature</span><b class="num">7,856 B</b></span>
+                    <span><span class="label">Public key</span><b class="num">32 B</b></span>
+                    <span><span class="label">Verify gas</span><b class="num">60,000</b></span>
+                  </span>
+                  <span class="sc-bar" aria-hidden="true"><i></i></span>
+                  <span class="sc-foot"><span>Signature field <b class="num">7,888 B</b></span><span>Precompile <b class="num">0x72</b></span></span>
+                </label>
+              </fieldset>
+              <p class="step-note" id="scheme-note">Lattice-based. 1,312-byte public key and 2,420-byte signature; signing is fast.</p>
+              <div class="step-actions"><button class="btn large" type="button" id="btn-key">Generate key</button></div>
+              <div class="out" id="out-key" aria-live="polite"></div>
+            </div>
+          </div>
+        </li>
+        <li class="step" data-state="pending" id="step-faucet" aria-labelledby="h-faucet">
+          <div class="step-mark" aria-hidden="true"><span class="step-n">2</span></div>
+          <div class="step-main">
+            <header class="step-head">
+              <h3 id="h-faucet">Get devnet tBNB</h3>
+              <span class="step-tag" data-tag>Pending</span>
+              <span class="step-time num" data-time></span>
+            </header>
+            <div class="step-body">
+              <p class="step-note">Your account needs a little tBNB to send in step 4; creating it is free. The faucet first asks your browser to solve a short puzzle, which keeps bots out.</p>
+              <div class="pow" id="pow" hidden>
+                <div class="pow-row"><span class="label">Proof of work</span><span class="num" id="pow-text">0 tries</span></div>
+                <div class="pow-bar" aria-hidden="true"><i id="pow-fill"></i></div>
+              </div>
+              <div class="step-actions"><button class="btn" type="button" id="btn-faucet" disabled>Get 0.05 tBNB</button></div>
+              <div class="out" id="out-faucet" aria-live="polite"></div>
+            </div>
+          </div>
+        </li>
+        <li class="step" data-state="pending" id="step-create" aria-labelledby="h-create">
+          <div class="step-mark" aria-hidden="true"><span class="step-n">3</span></div>
+          <div class="step-main">
+            <header class="step-head">
+              <h3 id="h-create">Create the account</h3>
+              <span class="step-tag" data-tag>Pending</span>
+              <span class="step-time num" data-time></span>
+            </header>
+            <div class="step-body">
+              <p class="step-note">The first operation deploys your account and is signed with your post-quantum key. The paymaster pays the gas.</p>
+              <ol class="stages" id="stages-create" aria-label="Progress of this operation">
+                <li data-stage="sponsoring">Paymaster</li><li data-stage="signing">PQ signature</li><li data-stage="sending">Bundler</li><li data-stage="waiting">Block</li>
+              </ol>
+              <div class="step-actions"><button class="btn" type="button" id="btn-create" disabled>Create account</button></div>
+              <div class="out" id="out-create" aria-live="polite"></div>
+            </div>
+          </div>
+        </li>
+        <li class="step" data-state="pending" id="step-send" aria-labelledby="h-send">
+          <div class="step-mark" aria-hidden="true"><span class="step-n">4</span></div>
+          <div class="step-main">
+            <header class="step-head">
+              <h3 id="h-send">Send tBNB</h3>
+              <span class="step-tag" data-tag>Pending</span>
+              <span class="step-time num" data-time></span>
+            </header>
+            <div class="step-body">
+              <p class="step-note">Send 0.01 tBNB from your account. Leave the recipient as is to send to a fresh throwaway address.</p>
+              <ol class="stages" id="stages-send" aria-label="Progress of this operation">
+                <li data-stage="sponsoring">Paymaster</li><li data-stage="signing">PQ signature</li><li data-stage="sending">Bundler</li><li data-stage="waiting">Block</li>
+              </ol>
+              <div class="send-row">
+                <div class="send-field">
+                  <label class="label" for="recipient">Recipient</label>
+                  <input id="recipient" autocomplete="off" spellcheck="false" placeholder="0x…" disabled>
+                </div>
+                <div class="send-amt"><span class="label">Amount</span><b class="num">0.01 tBNB</b></div>
+                <button class="btn" type="button" id="btn-send" disabled>Send 0.01 tBNB</button>
+              </div>
+              <div class="out" id="out-send" aria-live="polite"></div>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <aside class="receipt" id="receipt" aria-labelledby="receipt-h" data-state="idle">
+      <div class="rc-head">
+        <h2 id="receipt-h">Execution receipt</h2>
+        <span class="rc-state" id="rc-state" role="status">Awaiting key</span>
+      </div>
+      <div class="rc-verified" id="rc-verified" hidden>
+        <span class="rc-check" aria-hidden="true"></span>
+        <div><strong>Verified on-chain</strong><span id="rc-verified-text"></span></div>
+      </div>
+      <div class="rc-scroll">
+        <section class="rc-group" data-group="scheme" data-state="active" aria-label="Key">
+          <h3 class="rc-gh"><span class="rc-gn">1</span>Key<span class="rc-gt num" data-gtime></span></h3>
+          <dl class="rc">
+            <div><dt>Scheme</dt><dd id="rc-scheme"><span class="dot ml"></span>ML-DSA-44</dd></div>
+            <div><dt>Precompile</dt><dd class="num" id="rc-precompile">0x71</dd></div>
+            <div><dt>Public key</dt><dd class="num" id="rc-pk">1,312 B</dd></div>
+            <div><dt>Signature</dt><dd class="num" id="rc-sig">2,420 B</dd></div>
+            <div><dt>Account</dt><dd id="rc-account" class="rc-empty">–</dd></div>
+            <div><dt>Owner key hash</dt><dd id="rc-keyhash" class="rc-empty">–</dd></div>
+          </dl>
+        </section>
+        <section class="rc-group" data-group="faucet" data-state="pending" aria-label="Funding">
+          <h3 class="rc-gh"><span class="rc-gn">2</span>Funding<span class="rc-gt num" data-gtime></span></h3>
+          <dl class="rc">
+            <div><dt>Puzzle</dt><dd id="rc-pow" class="rc-empty">–</dd></div>
+            <div><dt>Faucet tx</dt><dd id="rc-faucet-tx" class="rc-empty">–</dd></div>
+            <div><dt>Balance</dt><dd id="rc-balance" class="rc-empty">–</dd></div>
+          </dl>
+        </section>
+        <section class="rc-group" data-group="create" data-state="pending" aria-label="Account creation">
+          <h3 class="rc-gh"><span class="rc-gn">3</span>Account creation<span class="rc-gt num" data-gtime></span></h3>
+          <dl class="rc">
+            <div><dt>UserOp hash</dt><dd id="rc-create-op" class="rc-empty">–</dd></div>
+            <div><dt>Bundle tx</dt><dd id="rc-create-tx" class="rc-empty">–</dd></div>
+            <div><dt>Block</dt><dd id="rc-create-block" class="rc-empty">–</dd></div>
+            <div><dt>Gas used</dt><dd id="rc-create-gas" class="rc-empty">–</dd></div>
+            <div><dt>Packed op</dt><dd id="rc-create-packed" class="rc-empty">–</dd></div>
+            <div><dt>Signature field</dt><dd id="rc-create-sigb" class="rc-empty">–</dd></div>
+          </dl>
+        </section>
+        <section class="rc-group" data-group="send" data-state="pending" aria-label="Transfer">
+          <h3 class="rc-gh"><span class="rc-gn">4</span>Transfer<span class="rc-gt num" data-gtime></span></h3>
+          <dl class="rc">
+            <div><dt>UserOp hash</dt><dd id="rc-send-op" class="rc-empty">–</dd></div>
+            <div><dt>Bundle tx</dt><dd id="rc-send-tx" class="rc-empty">–</dd></div>
+            <div><dt>Block</dt><dd id="rc-send-block" class="rc-empty">–</dd></div>
+            <div><dt>Gas used</dt><dd id="rc-send-gas" class="rc-empty">–</dd></div>
+            <div><dt>Recipient</dt><dd id="rc-send-to" class="rc-empty">–</dd></div>
+            <div><dt>Recipient balance</dt><dd id="rc-send-bal" class="rc-empty">–</dd></div>
+          </dl>
+        </section>
+        <div class="rc-compare" id="rc-compare" hidden>
+          <h3 class="rc-gh">Signature field vs ECDSA</h3>
+          <div class="rc-cmp-row"><span class="rc-cmp-k"><span class="dot ecdsa"></span>ECDSA</span><span class="rc-cmp-bar ecdsa"><i id="rc-cmp-ecdsa"></i></span><b class="num">65 B</b></div>
+          <div class="rc-cmp-row"><span class="rc-cmp-k" id="rc-cmp-name"><span class="dot ml"></span>Yours</span><span class="rc-cmp-bar" id="rc-cmp-bar"><i></i></span><b class="num" id="rc-cmp-n">–</b></div>
+          <p class="rc-cmp-note" id="rc-cmp-note"></p>
+        </div>
+      </div>
+      <dl class="rc-foot">
+        <div><dt>Total elapsed</dt><dd class="num" id="rc-total">–</dd></div>
+        <div><dt>Sponsored today</dt><dd class="num" id="rc-quota">–</dd></div>
+      </dl>
+    </aside>
+  </div>
+
+  <section class="try-more" aria-labelledby="cli-h">
+    <div class="panel cli-panel">
+      <div class="panel-head"><h2 id="cli-h">The same flow from a terminal</h2><span>Node.js 20.19+</span></div>
+      <div class="panel-body">
+        <p class="muted">Runs every step above and prints links to the explorer. Needs Node.js 20.19 or later.</p>
+        <div class="copyable"><pre><span class="c"># ML-DSA-44</span>
 npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try ml-dsa-44
 <span class="c"># SLH-DSA-SHA2-128s</span>
 npx -y <span class="lane-origin"></span>/cli/pqlane-0.1.0.tgz try slh-dsa-sha2-128s</pre></div>
+      </div>
     </div>
-  </div>
-</section>
+    <div class="panel limits-panel">
+      <div class="panel-head"><h2>Limits</h2><span>Per day</span></div>
+      <dl class="kv limits">
+        <div><dt>Faucet</dt><dd><span class="num" id="lim-faucet-amt">0.05</span> tBNB per address, <span class="num" id="lim-faucet-net">6</span> payouts per network</dd></div>
+        <div><dt>Paymaster</dt><dd><span class="num" id="lim-ops-acct">5</span> operations per account, <span class="num" id="lim-ops-net">30</span> per network</dd></div>
+        <div><dt>Puzzle</dt><dd><span class="num" id="lim-pow">18</span>-bit proof of work before each payout</dd></div>
+        <div><dt>Bundler</dt><dd>Accepts operations over the usual 8,192-byte limit; an SLH-DSA transfer is about 8.6 KB</dd></div>
+      </dl>
+      <p class="limits-note small dim">Your account is an ERC-4337 smart account whose owner is a post-quantum public key. Every operation carries that key and a fresh signature, and the account checks it with BSC's precompile at <code>0x71</code> or <code>0x72</code>.</p>
+    </div>
+  </section>
+</div>
