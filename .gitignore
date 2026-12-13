@@ -10,3 +10,4 @@ contracts/build/
 scripts/node_modules
 web/public/js/try.bundle.js
 web/public/*.html
+web/public/zh/*.html
