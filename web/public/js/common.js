@@ -168,9 +168,29 @@ export function splitField(scheme, hex) {
 }
 
 /** Show a banner on every page while the lane can't serve users (chain stalled, bundler down). */
+/** Header status dot and the footer's "running since" line, from /api/health. */
+function laneStatus(h) {
+  const s = document.getElementById("lane-status");
+  if (s) {
+    const up = !!(h && h.ok);
+    s.dataset.state = up ? "up" : "down";
+    s.querySelector(".lane-status-text").textContent = up ? "Live" : "Down";
+    s.title = up && h.head ? `Devnet is producing blocks: latest ${Number(h.head).toLocaleString("en-US")}, ${h.secondsSinceBlock ?? 0} s ago` : "Devnet is down right now. See the board.";
+    s.setAttribute("aria-label", up ? "Devnet status: live. Open the board" : "Devnet status: down. Open the board");
+  }
+  const since = document.getElementById("lane-since");
+  if (since && h && h.since) {
+    const d = new Date(h.since * 1000);
+    const date = d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+    since.textContent = `This devnet has been running since ${date} (its last reset). It may reset again without notice; a reset erases balances and history.`;
+    since.hidden = false;
+  }
+}
+
 async function laneBanner() {
   let h = null;
   try { h = await (await fetch("/api/health", { cache: "no-store" })).json(); } catch {}
+  laneStatus(h);
   let bar = document.getElementById("lane-down");
   if (h && h.ok) { bar?.remove(); return; }
   if (!bar) {

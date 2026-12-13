@@ -554,7 +554,7 @@ async function indexOnce() {
 }
 
 // ---------- health, alerts, conformance ----------
-const health = { head: null, headTime: null, lastHeadChange: Date.now(), bundler: null, alto: null };
+const health = { head: null, headTime: null, lastHeadChange: Date.now(), bundler: null, alto: null, since: null };
 /** Plain-language reason the lane can't serve users right now, or null. */
 function laneProblem() {
   if (!health.head) return "The gateway can't reach the devnet node";
@@ -577,6 +577,11 @@ function resolve(kind) {
 
 async function headOnce() {
   const b = await chain.getBlock();
+  // "Running since": block 1's time. Re-read when the chain goes backwards (a reset).
+  if (health.since === null || (health.head !== null && b.number < health.head)) {
+    const first = b.number >= 1n ? await chain.getBlock({ blockNumber: 1n }).catch(() => null) : null;
+    health.since = first ? Number(first.timestamp) : null;
+  }
   if (health.head !== b.number) { health.head = b.number; health.headTime = Number(b.timestamp); health.lastHeadChange = Date.now(); }
 }
 async function healthOnce() {
@@ -743,7 +748,7 @@ const server = createServer(async (req, res) => {
       }
       if (path === "/api/health") {
         const problem = laneProblem();
-        return send(res, 200, { ok: !problem, problem, head: health.head?.toString() ?? null, secondsSinceBlock: health.headTime ? now() - health.headTime : null, bundler: health.bundler }, { ...cors, "cache-control": "no-store" });
+        return send(res, 200, { ok: !problem, problem, head: health.head?.toString() ?? null, secondsSinceBlock: health.headTime ? now() - health.headTime : null, bundler: health.bundler, since: health.since }, { ...cors, "cache-control": "no-store" });
       }
       if (path === "/api/incoming") {
         let a;

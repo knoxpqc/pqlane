@@ -34,7 +34,11 @@ SHELL = """<!doctype html>
 <header class="site-head"><div class="wrap">
 <a class="wordmark" href="/">PQLane <span>devnet</span></a>
 <nav class="site-nav" aria-label="Main">{nav}</nav>
+<div class="site-extra">
+<a class="lane-status" id="lane-status" href="/board" data-state="checking"><span class="status-dot" aria-hidden="true"></span><span class="lane-status-text">Checking…</span></a>
+<a class="site-source" href="https://x.com/PQLaneHQ">@PQLaneHQ</a>
 <a class="site-source" href="https://github.com/knoxpqc/pqlane">Source on GitHub</a>
+</div>
 </div></header>
 <main id="main">
 {body}
@@ -42,9 +46,10 @@ SHELL = """<!doctype html>
 <footer class="site-foot"><div class="wrap">
 <div class="foot-text">
 <p>PQLane runs <a href="https://github.com/bnb-chain/bsc/pull/3917">bnb-chain/bsc PR #3917</a> with the PtolemyPQ fork active; the precompiles follow the <a href="https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-736.md">BEP-736 draft</a>. Accounts and factory are from BNB Chain's <a href="https://github.com/bnb-chain/erc4337-pqc-wallet-demo">post-quantum wallet demo</a>. Testing only, as-is, no warranty.</p>
+<p id="lane-since" hidden></p>
 <p>Open source: <a href="https://github.com/knoxpqc/pqlane">the lane</a>, <a href="https://github.com/knoxpqc/pqlane-devnet">the devnet setup</a> and <a href="https://github.com/knoxpqc/bsc-ptolemypq">the node patch</a>.</p>
 </div>
-<nav aria-label="Footer"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/.well-known/security.txt">Security</a><a href="/api/status">Status JSON</a><a href="https://github.com/knoxpqc/pqlane">GitHub</a></nav>
+<nav aria-label="Footer"><a href="/docs">Docs</a><a href="/terms">Terms</a><a href="/.well-known/security.txt">Security</a><a href="/api/status">Status JSON</a><a href="https://github.com/knoxpqc/pqlane">GitHub</a><a href="https://x.com/PQLaneHQ">X</a></nav>
 </div></footer>
 {scripts}
 </body>
