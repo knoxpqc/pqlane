@@ -36,7 +36,7 @@ The rest of this file is for running your own lane.
 | `runner/conformance.py` | 14 precompile checks with in-EVM gas measurement; the gateway runs it every 15 minutes |
 | `vectors/` | Valid and tampered ML-DSA-44 and SLH-DSA inputs (CIRCL v1.6.5) |
 | `scripts/setup.mjs` | Sweep published devnet keys, deploy EntryPoint (canonical address), factory and paymaster |
-| `web/` | Pages (`src/` + `build.py` + esbuild); `public/` is what's served |
+| `web/` | Pages (`src/` + `build.py` + esbuild); `public/` is what's served. Build with `SITE_URL=https://your-lane` so social cards get an absolute image URL; `og.mjs` re-renders `public/og.png` from a running lane's signatures |
 | `data/` | Public deployment data: `addresses.json`, `prefork.json` |
 
 ## Run
