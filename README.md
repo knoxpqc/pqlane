@@ -76,8 +76,8 @@ valid 5 minutes. All configurable in `.env`.
 | Gas, create / transfer | ~679k / ~272k | ~915k / ~508k |
 | Inclusion | ~1 s | ~1 s |
 
-SLH-DSA ops are over ERC-7562's 8,192-byte limit; Alto 1.0.0 with safe mode
-off accepts them without a patch.
+SLH-DSA ops are over ERC-7562's 8,192-byte limit; Alto 0.0.21 (Pimlico) with safe
+mode off accepts them without a patch.
 
 ## Licence
 
