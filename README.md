@@ -9,19 +9,19 @@ Independent devnet. No value, may reset, not affiliated with BNB Chain.
 
 ## Try it
 
-The public lane is at **https://pqlane.xyz**. Open https://pqlane.xyz/try and
+The public lane's address is on [@PQLaneHQ](https://x.com/PQLaneHQ). Below, `https://<lane>` stands for it. Open `https://<lane>/try` and
 click through four steps: make a key, get devnet tBNB, create the account,
 send. From a terminal (Node 20.19 or later):
 
 ```bash
-npx -y https://pqlane.xyz/cli/pqlane-0.1.0.tgz try ml-dsa-44
-npx -y https://pqlane.xyz/cli/pqlane-0.1.0.tgz try slh-dsa-sha2-128s
+npx -y https://<lane>/cli/pqlane-0.1.0.tgz try ml-dsa-44
+npx -y https://<lane>/cli/pqlane-0.1.0.tgz try slh-dsa-sha2-128s
 ```
 
 `pqlane help` lists the options. The faucet gives each network 6 payouts a
 day; creating an account is sponsored and works without one. To write your
-own client, see https://pqlane.xyz/docs, section "Write your own client".
-Live status: https://pqlane.xyz/board. News: [@PQLaneHQ](https://x.com/PQLaneHQ).
+own client, see `https://<lane>/docs`, section "Write your own client".
+Live status: `https://<lane>/board`. News: [@PQLaneHQ](https://x.com/PQLaneHQ).
 
 The rest of this file is for running your own lane.
 
@@ -36,7 +36,7 @@ The rest of this file is for running your own lane.
 | `runner/conformance.py` | 14 precompile checks with in-EVM gas measurement; the gateway runs it every 15 minutes |
 | `vectors/` | Valid and tampered ML-DSA-44 and SLH-DSA inputs (CIRCL v1.6.5) |
 | `scripts/setup.mjs` | Sweep published devnet keys, deploy EntryPoint (canonical address), factory and paymaster |
-| `web/` | Pages (`src/` + `build.py` + esbuild); `public/` is what's served. Build with `SITE_URL=https://your-lane` so social cards get an absolute image URL; `og.mjs` re-renders `public/og.png` from a running lane's signatures |
+| `web/` | Pages (`src/` + `build.py` + esbuild); `public/` is what's served. Build with `SITE_URL=https://your-lane` so social cards get an absolute image URL; `SITE_URL=https://your-lane node og.mjs` renders `public/og.png` (add `[lane URL] zh` for `og-zh.png`) from a running lane's signatures. Copy `web/security.txt.example` to `public/security.txt` with your own contact. Those three files are per deployment and not committed |
 | `data/` | Public deployment data: `addresses.json`, `prefork.json` |
 
 ## Run

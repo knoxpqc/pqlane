@@ -285,6 +285,13 @@ getJson("/api/config").then((c) => {
   cfg = c;
   for (const n of document.querySelectorAll("[data-policy]")) if (c.policy?.[n.dataset.policy] !== undefined) n.textContent = String(c.policy[n.dataset.policy]);
   for (const n of document.querySelectorAll("[data-cfg]")) if (c[n.dataset.cfg] !== undefined) n.textContent = String(c[n.dataset.cfg]);
+  // $QLANE band: shown only once the server publishes the official token address (launch day).
+  const q = c.qlane, band = $("qlane-band");
+  if (band && q && /^0x[0-9a-fA-F]{40}$/.test(q.token)) {
+    for (const n of band.querySelectorAll('[data-qlane="token"]')) n.textContent = q.token;
+    for (const a of band.querySelectorAll('[data-qlane-href="bscscan"]')) a.href = `https://bscscan.com/token/${q.token}`;
+    band.hidden = false;
+  }
 }).catch(() => {});
 
 $("add-network").addEventListener("click", async () => {

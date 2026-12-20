@@ -1,0 +1,207 @@
+title: $QLANE, PQLane's community token
+description: $QLANE is a community meme token on BNB Chain mainnet. It is separate from the PQLane devnet and its tBNB. The one official contract address, the launch settings and where the fund's money goes.
+nav: token
+script: /js/token.js
+style: /css/token.css
+---
+<div class="tk" id="tk" data-launch="loading">
+<header class="page-head tk-head">
+  <div class="wrap">
+    <div class="tk-intro">
+      <div class="tk-title">
+        <h1>$QLANE</h1>
+        <p class="lede">A community meme token on BNB Chain mainnet. The devnet, faucet and paymaster don't need it: they're free to use without $QLANE.</p>
+      </div>
+      <div class="tk-risk" role="note">
+        <p><strong>$QLANE is a meme token on BNB Chain mainnet. It is not devnet tBNB, not a share, and promises no returns.</strong></p>
+        <p>Holding it gives you no rights over PQLane. Its price can fall to zero.</p>
+      </div>
+    </div>
+
+    <section class="tk-ca" id="address" aria-labelledby="ca-h">
+      <div class="tk-ca-head">
+        <h2 id="ca-h">The official contract address</h2>
+        <span class="tk-ca-chain">BNB Smart Chain mainnet <span class="dim">·</span> chain ID 56</span>
+        <span class="tk-ca-state" id="ca-state" aria-live="polite">Checking…</span>
+      </div>
+
+      <div class="tk-ca-body if-loading" aria-hidden="true"><div class="tk-ca-skel"></div></div>
+
+      <div class="tk-ca-body if-live">
+        <code class="tk-ca-addr" id="ca-addr" data-qlane="token-chunks"></code>
+        <div class="tk-ca-actions">
+          <button class="btn" type="button" id="ca-copy">Copy address</button>
+          <a class="btn secondary" data-qlane-href="bscscan" href="https://bscscan.com" rel="noopener">View on BscScan</a>
+        </div>
+      </div>
+
+      <div class="tk-ca-body tk-ca-none if-pre">
+        <p class="tk-ca-big">Not launched yet</p>
+        <p>$QLANE has not launched, so there is no official contract address yet. It will be published here and posted by <a href="https://x.com/PQLaneHQ">@PQLaneHQ</a> at launch.</p>
+      </div>
+
+      <div class="tk-ca-body tk-ca-none if-error">
+        <p class="tk-ca-big">Address unavailable</p>
+        <p>The official address couldn't be loaded right now. Reload the page, or check <a href="https://x.com/PQLaneHQ">@PQLaneHQ</a>. Don't take an address from anywhere else.</p>
+      </div>
+
+      <div class="tk-ca-foot">
+        <p class="tk-ca-warn if-live if-error if-loading">There is only one. It's published here and posted by <a href="https://x.com/PQLaneHQ">@PQLaneHQ</a>. If you see a different address anywhere else, it isn't ours.</p>
+        <p class="tk-ca-warn if-pre">Any address presented as $QLANE before launch is not ours. There is no presale and nothing to buy early.</p>
+        <p class="tk-ca-note">It lives on mainnet (chain ID 56). Never send $QLANE or mainnet BNB to a PQLane devnet address (chain ID 714); it can't be recovered.</p>
+      </div>
+    </section>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="tk-sec" id="settings" aria-labelledby="settings-h">
+    <div class="tk-sec-head"><h2 id="settings-h">Launch settings</h2><span class="tk-sec-meta">Fair launch on Flap</span></div>
+    <div class="tk-split">
+      <div class="tk-copy">
+        <p>The only buy at launch was the dev buy from the launch wallet: no team wallets and no bundled buys.</p>
+      </div>
+      <div class="panel table-scroll">
+        <table class="tk-spec">
+          <tbody>
+            <tr><th scope="row">Contract</th><td><span class="if-live"><a class="hex" data-qlane="token" data-qlane-href="bscscan" href="https://bscscan.com" rel="noopener"></a></span><span class="if-pre if-loading if-error muted">Published here at launch</span></td></tr>
+            <tr><th scope="row">Chain</th><td>BNB Smart Chain mainnet, chain ID <span class="num">56</span></td></tr>
+            <tr><th scope="row">Launched</th><td>On Flap, a fair launch</td></tr>
+            <tr><th scope="row">Supply</th><td><span class="num">1,000,000,000</span> $QLANE</td></tr>
+            <tr><th scope="row">Team allocation</th><td>None. No presale, no private round.</td></tr>
+            <tr><th scope="row">Tax</th><td><span class="num">3%</span> on buys and <span class="num">3%</span> on sells</td></tr>
+            <tr><th scope="row">Other fees</th><td>Flap's own trading fees apply on top.</td></tr>
+            <tr><th scope="row">Dev buy</th><td>The amount and its lock transaction will be published here.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tk-sec" id="fund" aria-labelledby="fund-h">
+    <div class="tk-sec-head"><h2 id="fund-h">The fund wallet</h2><span class="tk-sec-meta">Public spend log</span></div>
+    <div class="tk-fund">
+      <div class="panel tk-wallet">
+        <div class="panel-head"><h3>Fund wallet</h3><span>coming soon</span></div>
+        <div class="panel-body">
+          <p class="tk-lead">The fund wallet's address will be published here.</p>
+        </div>
+      </div>
+      <div class="panel tk-policy">
+        <div class="panel-head"><h3>What the fund pays for</h3></div>
+        <div class="tk-policy-grid">
+          <div class="tk-pays">
+            <p class="label">Pays only for</p>
+            <ul>
+              <li>Servers</li>
+              <li>Gas the devnet paymaster sponsors</li>
+              <li>Bug bounties</li>
+              <li>An audit</li>
+            </ul>
+          </div>
+          <div class="tk-never">
+            <p class="label">Never pays for</p>
+            <ul>
+              <li>Buybacks</li>
+              <li>Burns</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel tk-log">
+      <div class="panel-head"><h3>Spend log</h3><span>Every payment is listed here, and a monthly summary with receipts is posted on X.</span></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Date</th><th scope="col" class="num">Amount</th><th scope="col">Paid for</th><th scope="col">Transaction</th></tr></thead>
+          <tbody>
+            <tr><td colspan="4" class="tk-empty">No payments yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tk-sec" id="passengers" aria-labelledby="passengers-h">
+    <div class="tk-sec-head"><h2 id="passengers-h">Hall of fame</h2><span class="tk-sec-meta">Lane Passengers, numbered in the order they joined</span></div>
+    <p class="tk-copy tk-hof-intro">Hold at least <span id="hf-min" class="num">1,000</span> $QLANE? Sign a message with your wallet to join and get a numbered Lane Passenger badge. Signing is free: it isn't a transaction and moves no funds. Your address and the name you pick are shown below for anyone to see.</p>
+    <dl class="stats tk-stats">
+      <div class="stat"><dt>Passengers</dt><dd id="hf-count">–</dd></div>
+      <div class="stat"><dt>Minimum to join</dt><dd><span id="hf-min-stat">1,000</span> <small>$QLANE</small></dd></div>
+      <div class="stat"><dt>Balance checked on</dt><dd class="tk-stat-text">BSC mainnet</dd></div>
+      <div class="stat"><dt>Cost to join</dt><dd class="tk-stat-text">Free, no transaction</dd></div>
+    </dl>
+
+    <div class="tk-hof">
+      <div class="panel tk-board">
+        <div class="panel-head">
+          <h3>Passengers</h3>
+          <label class="visually-hidden" for="hf-filter">Find a name or address</label>
+          <input id="hf-filter" class="tk-filter" type="search" autocomplete="off" spellcheck="false" placeholder="Find a name or address">
+        </div>
+        <div class="table-scroll tk-board-scroll">
+          <table class="tk-board-table">
+            <thead><tr><th scope="col">No.</th><th scope="col">Name</th><th scope="col">Address</th><th scope="col" class="num col-joined">Joined (UTC)</th></tr></thead>
+            <tbody id="hf-rows"><tr><td colspan="4" class="tk-empty">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tk-side">
+        <div class="panel tk-join" id="join">
+          <div class="panel-head"><h3>Join the hall of fame</h3><span>free, no transaction</span></div>
+          <div class="panel-body">
+            <div class="tk-closed if-pre if-error">
+              <p class="tk-closed-k">The hall of fame opens when $QLANE launches.</p>
+              <p class="muted">Until then there is nothing to sign. Anyone asking you to sign or connect a wallet for $QLANE before launch isn't us.</p>
+            </div>
+            <div class="tk-form if-live" id="hf-form">
+              <label class="tk-field-label" for="hf-name">Name on the hall of fame <span class="muted">(optional, up to 24 letters, numbers, spaces, - or _)</span></label>
+              <input id="hf-name" maxlength="24" autocomplete="off" spellcheck="false">
+              <div class="actions">
+                <button class="btn" type="button" id="hf-wallet">Sign with my wallet</button>
+                <button class="btn secondary" type="button" id="hf-manual-open">Sign another way</button>
+              </div>
+              <div id="hf-manual" class="tk-manual" hidden>
+                <p class="muted">Sign the message in any wallet that can sign messages, then paste the signature here.</p>
+                <label class="tk-field-label" for="hf-address">Your BNB Chain address</label>
+                <input id="hf-address" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…">
+                <div class="actions"><button class="btn secondary" type="button" id="hf-get">Get the message</button></div>
+                <div id="hf-message-box" hidden>
+                  <div class="copyable tk-message"><pre id="hf-message"></pre></div>
+                  <label class="tk-field-label" for="hf-signature">Signature</label>
+                  <textarea id="hf-signature" class="mono" rows="3" spellcheck="false" placeholder="0x…"></textarea>
+                  <div class="actions"><button class="btn" type="button" id="hf-verify">Check and join</button></div>
+                </div>
+              </div>
+              <p id="hf-status" class="tk-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="hf-badge" class="panel tk-badge" hidden>
+          <div class="panel-head"><h3>Your badge</h3><span>1200 × 630 PNG</span></div>
+          <div class="panel-body">
+            <canvas id="hf-canvas" width="1200" height="630" role="img" aria-label="Your Lane Passenger badge"></canvas>
+            <div class="actions">
+              <a class="btn" id="hf-download" download="lane-passenger.png" href="#">Download badge</a>
+              <a class="btn secondary" id="hf-share" href="#" target="_blank" rel="noopener">Share on X</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tk-fine">Joining shows that the address held $QLANE on the day it joined; it isn't re-checked later. Each month, holders can vote in a poll on what the fund pays for next. The poll is advisory: it isn't binding and carries no rights.</p>
+  </section>
+
+  <section class="tk-sec" id="safety" aria-labelledby="safety-h">
+    <div class="tk-sec-head"><h2 id="safety-h">Staying safe</h2></div>
+    <ul class="tk-safe">
+      <li><b>We never DM first.</b> We will never DM you or ask you to send funds.</li>
+      <li><b>No airdrop, no claim.</b> There's no airdrop, claim, presale or token migration. Anyone offering one is running a scam.</li>
+      <li><b>Two official sources.</b> The only official sources are <a href="https://x.com/PQLaneHQ">@PQLaneHQ</a> and this page.</li>
+      <li><b>Independent.</b> PQLane is independent and not affiliated with BNB Chain. Nothing here is investment advice.</li>
+    </ul>
+  </section>
+</div>
+</div>

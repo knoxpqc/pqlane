@@ -1,0 +1,207 @@
+title: $QLANE：PQLane 社区代币
+description: $QLANE 是 BNB Chain 主网上的社区 Meme 代币，与 PQLane 开发网及其 tBNB 相互独立。本页列出唯一的官方合约地址、发行参数，以及基金钱包的资金去向。
+nav: token
+script: /js/token.js
+style: /css/token.css
+---
+<div class="tk" id="tk" data-launch="loading">
+<header class="page-head tk-head">
+  <div class="wrap">
+    <div class="tk-intro">
+      <div class="tk-title">
+        <h1>$QLANE</h1>
+        <p class="lede">BNB Chain 主网上的社区 Meme 代币。开发网、水龙头和 Paymaster 都不需要它：没有 $QLANE 也可以免费使用。</p>
+      </div>
+      <div class="tk-risk" role="note">
+        <p><strong>$QLANE 是 BNB Chain 主网上的 Meme 代币。它不是开发网 tBNB，不是股份，也不承诺任何回报。</strong></p>
+        <p>持有它不赋予你对 PQLane 的任何权利。它的价格可能跌到零。</p>
+      </div>
+    </div>
+
+    <section class="tk-ca" id="address" aria-labelledby="ca-h">
+      <div class="tk-ca-head">
+        <h2 id="ca-h">官方合约地址</h2>
+        <span class="tk-ca-chain">BNB 智能链主网 <span class="dim">·</span> 链 ID 56</span>
+        <span class="tk-ca-state" id="ca-state" aria-live="polite">检测中…</span>
+      </div>
+
+      <div class="tk-ca-body if-loading" aria-hidden="true"><div class="tk-ca-skel"></div></div>
+
+      <div class="tk-ca-body if-live">
+        <code class="tk-ca-addr" id="ca-addr" data-qlane="token-chunks"></code>
+        <div class="tk-ca-actions">
+          <button class="btn" type="button" id="ca-copy">复制地址</button>
+          <a class="btn secondary" data-qlane-href="bscscan" href="https://bscscan.com" rel="noopener">在 BscScan 查看</a>
+        </div>
+      </div>
+
+      <div class="tk-ca-body tk-ca-none if-pre">
+        <p class="tk-ca-big">尚未上线</p>
+        <p>$QLANE 尚未上线，因此目前还没有官方合约地址。上线时，合约地址会在本页公布，并由 <a href="https://x.com/PQLaneHQ">@PQLaneHQ</a> 同步发布。</p>
+      </div>
+
+      <div class="tk-ca-body tk-ca-none if-error">
+        <p class="tk-ca-big">暂时无法获取地址</p>
+        <p>暂时无法加载官方合约地址。请刷新页面，或查看 <a href="https://x.com/PQLaneHQ">@PQLaneHQ</a>。请勿使用任何其他来源的地址。</p>
+      </div>
+
+      <div class="tk-ca-foot">
+        <p class="tk-ca-warn if-live if-error if-loading">官方合约地址只有一个：在本页公布，并由 <a href="https://x.com/PQLaneHQ">@PQLaneHQ</a> 发布。在其他任何地方看到的不同地址，都不是我们的。</p>
+        <p class="tk-ca-warn if-pre">上线前以 $QLANE 名义出现的任何地址都不是我们的。没有预售，也不存在提前购买的渠道。</p>
+        <p class="tk-ca-note">它在主网上（链 ID 56）。切勿将 $QLANE 或主网 BNB 发送到 PQLane 开发网地址（链 ID 714），否则无法找回。</p>
+      </div>
+    </section>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="tk-sec" id="settings" aria-labelledby="settings-h">
+    <div class="tk-sec-head"><h2 id="settings-h">发行参数</h2><span class="tk-sec-meta">在 Flap 公平发射</span></div>
+    <div class="tk-split">
+      <div class="tk-copy">
+        <p>发行时唯一的买入是发行钱包的开发者买入：没有团队钱包，也没有捆绑买入。</p>
+      </div>
+      <div class="panel table-scroll">
+        <table class="tk-spec">
+          <tbody>
+            <tr><th scope="row">合约地址</th><td><span class="if-live"><a class="hex" data-qlane="token" data-qlane-href="bscscan" href="https://bscscan.com" rel="noopener"></a></span><span class="if-pre if-loading if-error muted">上线时在本页公布</span></td></tr>
+            <tr><th scope="row">链</th><td>BNB 智能链主网，链 ID <span class="num">56</span></td></tr>
+            <tr><th scope="row">发行时间</th><td>在 Flap 公平发射</td></tr>
+            <tr><th scope="row">总量</th><td><span class="num">1,000,000,000</span> 枚 $QLANE</td></tr>
+            <tr><th scope="row">团队份额</th><td>无。没有预售，也没有私募轮。</td></tr>
+            <tr><th scope="row">税</th><td>买入税 <span class="num">3%</span>，卖出税 <span class="num">3%</span></td></tr>
+            <tr><th scope="row">其他费用</th><td>另需支付 Flap 自身的交易手续费。</td></tr>
+            <tr><th scope="row">开发者买入</th><td>金额和锁仓交易将在此公布。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tk-sec" id="fund" aria-labelledby="fund-h">
+    <div class="tk-sec-head"><h2 id="fund-h">基金钱包</h2><span class="tk-sec-meta">支出公开可查</span></div>
+    <div class="tk-fund">
+      <div class="panel tk-wallet">
+        <div class="panel-head"><h3>基金钱包</h3><span>即将公布</span></div>
+        <div class="panel-body">
+          <p class="tk-lead">基金钱包地址将在此公布。</p>
+        </div>
+      </div>
+      <div class="panel tk-policy">
+        <div class="panel-head"><h3>基金的用途</h3></div>
+        <div class="tk-policy-grid">
+          <div class="tk-pays">
+            <p class="label">只用于</p>
+            <ul>
+              <li>服务器</li>
+              <li>开发网 Paymaster 代付的 Gas</li>
+              <li>漏洞赏金</li>
+              <li>一次安全审计</li>
+            </ul>
+          </div>
+          <div class="tk-never">
+            <p class="label">绝不用于</p>
+            <ul>
+              <li>回购</li>
+              <li>销毁</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="panel tk-log">
+      <div class="panel-head"><h3>支出记录</h3><span>每一笔支出都列在这里，每月还会在 X 上发布附带凭证的汇总。</span></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">日期</th><th scope="col" class="num">金额</th><th scope="col">用途</th><th scope="col">交易</th></tr></thead>
+          <tbody>
+            <tr><td colspan="4" class="tk-empty">暂无支出。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tk-sec" id="passengers" aria-labelledby="passengers-h">
+    <div class="tk-sec-head"><h2 id="passengers-h">名人堂</h2><span class="tk-sec-meta">Lane 乘客，按加入顺序编号</span></div>
+    <p class="tk-copy tk-hof-intro">持有至少 <span id="hf-min" class="num">1,000</span> 枚 $QLANE？用钱包签名一条消息即可加入，并获得一枚带编号的 Lane 乘客徽章。签名免费：它不是交易，不会转移任何资金。你的地址和所填名字会公开显示在下方，任何人都能看到。</p>
+    <dl class="stats tk-stats">
+      <div class="stat"><dt>乘客</dt><dd id="hf-count">–</dd></div>
+      <div class="stat"><dt>最低持有量</dt><dd><span id="hf-min-stat">1,000</span> <small>$QLANE</small></dd></div>
+      <div class="stat"><dt>余额查询链</dt><dd class="tk-stat-text">BSC 主网</dd></div>
+      <div class="stat"><dt>加入费用</dt><dd class="tk-stat-text">免费，无需交易</dd></div>
+    </dl>
+
+    <div class="tk-hof">
+      <div class="panel tk-board">
+        <div class="panel-head">
+          <h3>乘客名单</h3>
+          <label class="visually-hidden" for="hf-filter">搜索名字或地址</label>
+          <input id="hf-filter" class="tk-filter" type="search" autocomplete="off" spellcheck="false" placeholder="搜索名字或地址">
+        </div>
+        <div class="table-scroll tk-board-scroll">
+          <table class="tk-board-table">
+            <thead><tr><th scope="col">编号</th><th scope="col">名字</th><th scope="col">地址</th><th scope="col" class="num col-joined">加入日期（UTC）</th></tr></thead>
+            <tbody id="hf-rows"><tr><td colspan="4" class="tk-empty">加载中…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tk-side">
+        <div class="panel tk-join" id="join">
+          <div class="panel-head"><h3>加入名人堂</h3><span>免费，无需交易</span></div>
+          <div class="panel-body">
+            <div class="tk-closed if-pre if-error">
+              <p class="tk-closed-k">$QLANE 上线后名人堂才会开放。</p>
+              <p class="muted">在此之前无需签名任何内容。上线前以 $QLANE 名义要求你签名或连接钱包的，都不是我们。</p>
+            </div>
+            <div class="tk-form if-live" id="hf-form">
+              <label class="tk-field-label" for="hf-name">名人堂上显示的名字 <span class="muted">（可选，最多 24 个字符，可用字母、数字、空格、- 或 _）</span></label>
+              <input id="hf-name" maxlength="24" autocomplete="off" spellcheck="false">
+              <div class="actions">
+                <button class="btn" type="button" id="hf-wallet">用我的钱包签名</button>
+                <button class="btn secondary" type="button" id="hf-manual-open">用其他方式签名</button>
+              </div>
+              <div id="hf-manual" class="tk-manual" hidden>
+                <p class="muted">在任意支持消息签名的钱包中签名这条消息，然后把签名粘贴到这里。</p>
+                <label class="tk-field-label" for="hf-address">你的 BNB Chain 地址</label>
+                <input id="hf-address" class="mono" autocomplete="off" spellcheck="false" placeholder="0x…">
+                <div class="actions"><button class="btn secondary" type="button" id="hf-get">获取消息</button></div>
+                <div id="hf-message-box" hidden>
+                  <div class="copyable tk-message"><pre id="hf-message"></pre></div>
+                  <label class="tk-field-label" for="hf-signature">签名</label>
+                  <textarea id="hf-signature" class="mono" rows="3" spellcheck="false" placeholder="0x…"></textarea>
+                  <div class="actions"><button class="btn" type="button" id="hf-verify">核验并加入</button></div>
+                </div>
+              </div>
+              <p id="hf-status" class="tk-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <div id="hf-badge" class="panel tk-badge" hidden>
+          <div class="panel-head"><h3>你的徽章</h3><span>1200 × 630 PNG</span></div>
+          <div class="panel-body">
+            <canvas id="hf-canvas" width="1200" height="630" role="img" aria-label="你的 Lane 乘客徽章"></canvas>
+            <div class="actions">
+              <a class="btn" id="hf-download" download="lane-passenger.png" href="#">下载徽章</a>
+              <a class="btn secondary" id="hf-share" href="#" target="_blank" rel="noopener">分享到 X</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="tk-fine">加入名人堂只表示该地址在加入当天持有 $QLANE，之后不会再次核验。每月持有人可以参与投票，表达基金下一步用于什么。投票仅供参考：不具约束力，也不赋予任何权利。</p>
+  </section>
+
+  <section class="tk-sec" id="safety" aria-labelledby="safety-h">
+    <div class="tk-sec-head"><h2 id="safety-h">安全须知</h2></div>
+    <ul class="tk-safe">
+      <li><b>我们从不主动私信。</b>我们绝不会私信你，也绝不会要求你转账。</li>
+      <li><b>没有空投，没有领取。</b>不存在任何空投、领取、预售或代币迁移。凡是声称提供这些的，都是骗局。</li>
+      <li><b>只有两个官方渠道。</b>唯一的官方信息来源是 <a href="https://x.com/PQLaneHQ">@PQLaneHQ</a> 和本页。</li>
+      <li><b>独立项目。</b>PQLane 是独立项目，与 BNB Chain 官方无关。本页内容均不构成投资建议。</li>
+    </ul>
+  </section>
+</div>
+</div>

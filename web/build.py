@@ -3,7 +3,7 @@
 front matter lines: `title: ...`, `nav: ...`, `script: ...` (optional), then `---`."""
 import pathlib, html, os, re
 root = pathlib.Path(__file__).parent
-NAV = [("board", "/board", "Board"), ("explorer", "/explorer", "Explorer"), ("docs", "/docs", "Docs")]
+NAV = [("board", "/board", "Board"), ("explorer", "/explorer", "Explorer"), ("docs", "/docs", "Docs"), ("token", "/token", "$QLANE")]
 # Absolute site origin for social-card image URLs (X needs absolute ones). Set SITE_URL when building.
 SITE = os.environ.get("SITE_URL", "").rstrip("/")
 DESCRIPTION = ("Send a post-quantum transaction on a BNB Smart Chain devnet: ML-DSA-44 and SLH-DSA precompiles, "
@@ -70,7 +70,7 @@ SHELL = """<!doctype html>
 </div>
 <div class="foot-col"><h2>Use it</h2><ul><li><a href="/try">Try it</a></li><li><a href="/board">Board</a></li><li><a href="/explorer">Explorer</a></li><li><a href="/docs">Docs</a></li><li><a href="/api/status">Status JSON</a></li></ul></div>
 <div class="foot-col"><h2>Source</h2><ul><li><a href="https://github.com/knoxpqc/pqlane">The lane</a></li><li><a href="https://github.com/knoxpqc/pqlane-devnet">Devnet setup</a></li><li><a href="https://github.com/knoxpqc/bsc-ptolemypq">Node patch</a></li></ul></div>
-<div class="foot-col"><h2>Project</h2><ul><li><a href="https://x.com/PQLaneHQ">@PQLaneHQ on X</a></li><li><a href="/.well-known/security.txt">Security</a></li><li><a href="/terms">Terms and privacy</a></li></ul></div>
+<div class="foot-col"><h2>Project</h2><ul><li><a href="https://x.com/PQLaneHQ">@PQLaneHQ on X</a></li><li><a href="/.well-known/security.txt">Security</a></li><li><a href="/terms">Terms and privacy</a></li><li><a href="/token">$QLANE (community token)</a></li></ul></div>
 </div>
 <div class="wrap foot-base"><p>Testing only. Provided as-is, with no warranty.</p><p>Not affiliated with BNB Chain.</p></div>
 </footer>
@@ -97,10 +97,10 @@ SHELL_ZH = [
      '一个公开的 BNB 智能链（BSC）开发网，已启用 <a href="https://github.com/bnb-chain/bsc/pull/3917">bnb-chain/bsc PR #3917</a> 中的后量子签名预编译合约，并提供配套的打包器（Bundler）、代付合约（Paymaster）和水龙头。预编译合约遵循 <a href="https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-736.md">BEP-736 草案</a>；账户合约来自 BNB Chain 的<a href="https://github.com/bnb-chain/erc4337-pqc-wallet-demo">后量子钱包演示</a>。'),
     ('<h2>Use it</h2>', '<h2>使用</h2>'), ('>Status JSON<', '>状态 JSON<'),
     ('<h2>Source</h2>', '<h2>源代码</h2>'), ('>The lane<', '>PQLane 服务<'), ('>Devnet setup<', '>开发网部署<'), ('>Node patch<', '>节点补丁<'),
-    ('<h2>Project</h2>', '<h2>项目</h2>'), ('>@PQLaneHQ on X<', '>X（推特）@PQLaneHQ<'), ('>Security<', '>安全<'), ('>Terms and privacy<', '>条款与隐私<'),
+    ('<h2>Project</h2>', '<h2>项目</h2>'), ('>$QLANE (community token)<', '>$QLANE（社区代币）<'), ('>@PQLaneHQ on X<', '>X（推特）@PQLaneHQ<'), ('>Security<', '>安全<'), ('>Terms and privacy<', '>条款与隐私<'),
     ('<p>Testing only. Provided as-is, with no warranty.</p><p>Not affiliated with BNB Chain.</p>', '<p>仅供测试。按原样提供，不作任何保证。</p><p>与 BNB Chain 官方无关。</p>'),
 ]
-PAGES = ("try", "board", "explorer", "docs", "terms")
+PAGES = ("try", "board", "explorer", "docs", "terms", "token")
 ZH_LINK = re.compile(r'href="/(?=(?:' + "|".join(PAGES) + r')?(?:[?#"]))')
 def page_path(name):
     return "/" if name == "index" else f"/{name}"
@@ -110,7 +110,7 @@ def render(src, lang):
     meta = dict(line.split(": ", 1) for line in head.strip().splitlines())
     name = src.stem
     en_path, zh_path = page_path(name), ("/zh/" if name == "index" else f"/zh/{name}")
-    NAV_ZH = {"board": "看板", "explorer": "浏览器", "docs": "文档"}
+    NAV_ZH = {"board": "看板", "explorer": "浏览器", "docs": "文档", "token": "$QLANE"}
     nav = "".join(f'<a href="{href}"{" aria-current=\"page\"" if key == meta.get("nav") else ""}>{NAV_ZH[key] if lang == "zh" else label}</a>' for key, href, label in NAV)
     scripts = "".join(f'<script type="module" src="{s.strip()}"></script>' for s in ["/js/common.js", *meta.get("script", "").split(",")] if s.strip())
     switch = (f'<a href="{en_path}" hreflang="en" lang="en" data-lang="en"{" aria-current=\"true\"" if lang == "en" else ""}>EN</a>'

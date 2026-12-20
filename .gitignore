@@ -11,3 +11,7 @@ scripts/node_modules
 web/public/js/try.bundle.js
 web/public/*.html
 web/public/zh/*.html
+# Site-specific: made per deployment (see README), never committed
+web/public/security.txt
+web/public/og.png
+web/public/og-zh.png

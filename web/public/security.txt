@@ -1,6 +1,0 @@
-# PQLane security contact.
-Contact: mailto:security@pqlane.xyz
-Expires: 2027-06-30T00:00:00.000Z
-Preferred-Languages: en
-Policy: https://pqlane.xyz/terms
-Canonical: https://pqlane.xyz/.well-known/security.txt

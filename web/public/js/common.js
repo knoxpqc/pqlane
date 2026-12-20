@@ -3,7 +3,7 @@ export const LANG = document.documentElement.lang.toLowerCase().startsWith("zh")
 /** Pick the string for the page language: t("Copy", "复制"). */
 export const t = (en, zh) => (LANG === "zh" && zh !== undefined ? zh : en);
 /** A site path in the page language: link("/explorer?q=0x…") → "/zh/explorer?q=0x…" on Chinese pages. */
-export const link = (p) => (LANG === "zh" && /^\/(try|board|explorer|docs|terms)?([?#]|$)/.test(p) ? `/zh${p === "/" ? "/" : p}` : p);
+export const link = (p) => (LANG === "zh" && /^\/(try|board|explorer|docs|terms|token)?([?#]|$)/.test(p) ? `/zh${p === "/" ? "/" : p}` : p);
 /** Date in the page language, UTC: "Dec 13, 2026" / "2026年12月13日". */
 export const dateText = (sec) => new Date(sec * 1000).toLocaleDateString(LANG === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: LANG === "zh" ? "long" : "short", day: "numeric", timeZone: "UTC" });
 

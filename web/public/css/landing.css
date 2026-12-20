@@ -250,3 +250,22 @@
   :lang(zh) .stage-copy h2, :lang(zh) .proof-head h2, :lang(zh) .start-head h2, :lang(zh) .stage-lattice h2 { font-size: 1.9rem; }
   :lang(zh) .start-head h2 { font-size: 2.3rem; }
 }
+
+/* ---------- $QLANE band (launch day only: hidden until /api/config publishes the token) ---------- */
+.qlane-band { position: relative; z-index: 2; background: var(--ink-1); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 2.4rem 0; }
+.qlane-band::before { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: linear-gradient(90deg, var(--signal) 0 7rem, transparent 7rem); }
+.qlane-grid { display: grid; grid-template-columns: minmax(14rem, 0.9fr) minmax(0, 1.6fr) auto; gap: 2rem 2.5rem; align-items: center; }
+.qlane-id h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 850; font-stretch: 122%; line-height: 1; margin-bottom: 0.6rem; }
+.qlane-id p { color: var(--steel); font-size: 0.9rem; line-height: 1.55; margin: 0; max-width: 24rem; }
+.qlane-ca-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label label" "addr copy"; gap: 0.45rem 0.8rem; align-items: center; padding: 0.9rem 1rem; background: #07090d; border: 1px solid var(--line-2); border-radius: var(--r); }
+.qlane-ca-row .label { grid-area: label; }
+.qlane-ca-row code { grid-area: addr; background: none; border: 0; padding: 0; font-size: 0.95rem; color: var(--bone); overflow-wrap: anywhere; }
+.qlane-ca-row .btn { grid-area: copy; }
+.qlane-warn { margin: 0.7rem 0 0; font-size: 0.84rem; color: var(--warn); }
+.qlane-warn a { color: var(--bone); }
+.qlane-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+@media (max-width: 960px) {
+  .qlane-grid { grid-template-columns: 1fr; gap: 1.4rem; }
+  .qlane-actions { flex-direction: row; flex-wrap: wrap; }
+}
+@media (max-width: 480px) { .qlane-actions .btn { flex: 1 1 100%; } }

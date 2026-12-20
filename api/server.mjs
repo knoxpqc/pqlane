@@ -11,6 +11,7 @@
 //   WEB_DIR                    static files
 //   TRUST_PROXY=1              take the client IP from X-Forwarded-For (only behind our own proxy)
 //   ALERT_WEBHOOK_URL          optional: POST alerts here
+//   QLANE_*                    $QLANE hall of fame (mainnet, separate from the devnet): see holders.mjs
 import { createServer } from "node:http";
 import { createHmac, createHash, randomBytes } from "node:crypto";
 import { writeFileSync, readFileSync, existsSync, statSync, mkdirSync } from "node:fs";
@@ -23,6 +24,7 @@ import {
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { getUserOperationHash } from "viem/account-abstraction";
+import { createHolders } from "./holders.mjs";
 
 const env = process.env;
 const HOST = env.HOST ?? "127.0.0.1";
@@ -76,7 +78,7 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS sp_sender_day ON sponsorships(sender, day);
   CREATE INDEX IF NOT EXISTS sp_ip_day ON sponsorships(ip, day);
 `);
-const EVENT_NAME = /^(nav:try|land:(section:[1-9]|try:(hero|ml|slh|end)|board:(hero|proof)|cli-copy|add-network|builder-copy))$/;
+const EVENT_NAME = /^(nav:try|land:(section:[1-9]|try:(hero|ml|slh|end)|board:(hero|proof)|qlane-(copy|page)|cli-copy|add-network|builder-copy))$/;
 const kvGet = (k) => db.prepare("SELECT v FROM kv WHERE k = ?").get(k)?.v;
 const kvSet = (k, v) => db.prepare("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").run(k, String(v));
 
@@ -117,7 +119,7 @@ function clientIp(req) {
 const ipKey = (ip) => createHash("sha256").update(`pqlane:${ip}`).digest("hex").slice(0, 16); // never store raw IPs
 
 // Token buckets: { ratePerSec, burst }
-const LIMITS = { event: [1, 30], rpc: [5, 40], bundler: [2, 20], paymaster: [1, 10], faucet: [0.2, 3], api: [5, 40], static: [20, 100] };
+const LIMITS = { event: [1, 30], passengers: [0.2, 5], rpc: [5, 40], bundler: [2, 20], paymaster: [1, 10], faucet: [0.2, 3], api: [5, 40], static: [20, 100] };
 const buckets = new Map();
 function allow(ip, kind) {
   if (EXEMPT_IPS.has(ip)) return true;
@@ -132,6 +134,9 @@ function allow(ip, kind) {
   buckets.set(key, b);
   return true;
 }
+const holders = createHolders({ db, env, HttpError, now });
+const parseJson = (b) => { try { const v = JSON.parse(b); if (v && typeof v === "object") return v; } catch {} throw new HttpError(400, "Body must be a JSON object"); };
+
 setInterval(() => { const t = Date.now() / 1000; for (const [k, b] of buckets) if (t - b.t > 600) buckets.delete(k); }, 60_000).unref();
 
 async function readBody(req, limit) {
@@ -676,6 +681,11 @@ const configPayload = {
     [addresses.entryPoint]: "EntryPoint v0.8", [addresses.factory]: "PQLane account factory", [addresses.paymaster]: "PQLane paymaster",
     [keys.faucet.address]: "PQLane faucet", [keys.bundlerExecutor.address]: "PQLane bundler",
   },
+  // $QLANE community token on BNB Chain mainnet (not the devnet). null until QLANE_TOKEN is set at launch;
+  // the site shows the token link, landing band and contract address only when this is present.
+  qlane: /^0x[0-9a-fA-F]{40}$/.test(env.QLANE_TOKEN ?? "")
+    ? { token: env.QLANE_TOKEN, chainId: 56, chain: "BNB Smart Chain mainnet", minBalance: env.QLANE_MIN_BALANCE || "1000" }
+    : null,
 };
 
 // ---------- static ----------
@@ -727,6 +737,8 @@ const server = createServer(async (req, res) => {
       return send(res, 200, { challenge: newChallenge(), bits: POLICY.powBits }, cors);
     }
     if (path === "/faucet") return await post("faucet", 4 * 1024, async (b) => send(res, 200, await faucet(b, ip), cors));
+    if (path === "/api/passengers/challenge") return await post("passengers", 4 * 1024, (b) => send(res, 200, holders.challenge(parseJson(b)), cors));
+    if (path === "/api/passengers/verify") return await post("passengers", 16 * 1024, async (b) => send(res, 200, await holders.verify(parseJson(b)), cors));
     if (path === "/api/event") {
       // Anonymous daily totals for the /why page (section reached, button clicks). No identifiers are stored.
       if (req.method !== "POST") throw new HttpError(405, "Use POST");
@@ -737,6 +749,7 @@ const server = createServer(async (req, res) => {
     if (path.startsWith("/api/")) {
       if (!allow(ip, "api")) throw new HttpError(429, "Too many requests; slow down");
       if (path === "/api/config") return send(res, 200, configPayload, cors);
+      if (path === "/api/passengers") return send(res, 200, holders.list(), cors);
       if (path === "/api/status") return send(res, 200, statusPayload(), cors);
       if (path === "/api/ops") {
         const limit = Math.min(Number(url.searchParams.get("limit") ?? 50), 200);

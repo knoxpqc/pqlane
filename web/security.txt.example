@@ -1,0 +1,6 @@
+# PQLane security contact.
+Contact: mailto:security@example.org
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: en
+Policy: https://example.org/terms
+Canonical: https://example.org/.well-known/security.txt
