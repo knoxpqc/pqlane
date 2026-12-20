@@ -6,6 +6,11 @@ root = pathlib.Path(__file__).parent
 NAV = [("board", "/board", "Board"), ("explorer", "/explorer", "Explorer"), ("docs", "/docs", "Docs"), ("token", "/token", "$QLANE")]
 # Absolute site origin for social-card image URLs (X needs absolute ones). Set SITE_URL when building.
 SITE = os.environ.get("SITE_URL", "").rstrip("/")
+# The lane's X account, without the @. Set X_HANDLE when building; unset = no X links, and the
+# pages say "our X account" instead.
+X_HANDLE = os.environ.get("X_HANDLE", "").strip().lstrip("@")
+assert re.fullmatch(r"[A-Za-z0-9_]{0,15}", X_HANDLE), "X_HANDLE is not a valid X handle"
+X_URL = f"https://x.com/{X_HANDLE}"
 DESCRIPTION = ("Send a post-quantum transaction on a BNB Smart Chain devnet: ML-DSA-44 and SLH-DSA precompiles, "
                "a bundler for their large operations and a paymaster that pays the gas. Nothing to install.")
 IMAGE_ALT = "ML-DSA-44 and SLH-DSA signatures from the PQLane devnet drawn one square per byte, next to a 65-byte ECDSA signature"
@@ -50,8 +55,7 @@ SHELL = """<!doctype html>
 <nav class="site-nav" aria-label="Main"><a class="nav-try" href="/try"{try_current}>Try it</a>{nav}</nav>
 <div class="site-extra">
 <a class="lane-status" id="lane-status" href="/board" data-state="checking"><span class="status-dot" aria-hidden="true"></span><span class="lane-status-text">Checking…</span></a>
-<a class="site-source" href="https://x.com/PQLaneHQ">@PQLaneHQ</a>
-<a class="site-source" href="https://github.com/knoxpqc/pqlane">GitHub</a>
+%X_HEAD%<a class="site-source" href="https://github.com/knoxpqc/pqlane">GitHub</a>
 <div class="lang-switch" role="group" aria-label="Language / 语言">{lang_switch}</div>
 <a class="btn" href="/try"{try_current} data-event="nav:try">Try it</a>
 </div>
@@ -70,7 +74,7 @@ SHELL = """<!doctype html>
 </div>
 <div class="foot-col"><h2>Use it</h2><ul><li><a href="/try">Try it</a></li><li><a href="/board">Board</a></li><li><a href="/explorer">Explorer</a></li><li><a href="/docs">Docs</a></li><li><a href="/api/status">Status JSON</a></li></ul></div>
 <div class="foot-col"><h2>Source</h2><ul><li><a href="https://github.com/knoxpqc/pqlane">The lane</a></li><li><a href="https://github.com/knoxpqc/pqlane-devnet">Devnet setup</a></li><li><a href="https://github.com/knoxpqc/bsc-ptolemypq">Node patch</a></li></ul></div>
-<div class="foot-col"><h2>Project</h2><ul><li><a href="https://x.com/PQLaneHQ">@PQLaneHQ on X</a></li><li><a href="/.well-known/security.txt">Security</a></li><li><a href="/terms">Terms and privacy</a></li><li><a href="/token">$QLANE (community token)</a></li></ul></div>
+<div class="foot-col"><h2>Project</h2><ul>%X_FOOT%<li><a href="/.well-known/security.txt">Security</a></li><li><a href="/terms">Terms and privacy</a></li><li><a href="/token">$QLANE (community token)</a></li></ul></div>
 </div>
 <div class="wrap foot-base"><p>Testing only. Provided as-is, with no warranty.</p><p>Not affiliated with BNB Chain.</p></div>
 </footer>
@@ -97,7 +101,7 @@ SHELL_ZH = [
      '一个公开的 BNB 智能链（BSC）开发网，已启用 <a href="https://github.com/bnb-chain/bsc/pull/3917">bnb-chain/bsc PR #3917</a> 中的后量子签名预编译合约，并提供配套的打包器（Bundler）、代付合约（Paymaster）和水龙头。预编译合约遵循 <a href="https://github.com/bnb-chain/BEPs/blob/master/BEPs/BEP-736.md">BEP-736 草案</a>；账户合约来自 BNB Chain 的<a href="https://github.com/bnb-chain/erc4337-pqc-wallet-demo">后量子钱包演示</a>。'),
     ('<h2>Use it</h2>', '<h2>使用</h2>'), ('>Status JSON<', '>状态 JSON<'),
     ('<h2>Source</h2>', '<h2>源代码</h2>'), ('>The lane<', '>PQLane 服务<'), ('>Devnet setup<', '>开发网部署<'), ('>Node patch<', '>节点补丁<'),
-    ('<h2>Project</h2>', '<h2>项目</h2>'), ('>$QLANE (community token)<', '>$QLANE（社区代币）<'), ('>@PQLaneHQ on X<', '>X（推特）@PQLaneHQ<'), ('>Security<', '>安全<'), ('>Terms and privacy<', '>条款与隐私<'),
+    ('<h2>Project</h2>', '<h2>项目</h2>'), ('>$QLANE (community token)<', '>$QLANE（社区代币）<'), ('>Security<', '>安全<'), ('>Terms and privacy<', '>条款与隐私<'),
     ('<p>Testing only. Provided as-is, with no warranty.</p><p>Not affiliated with BNB Chain.</p>', '<p>仅供测试。按原样提供，不作任何保证。</p><p>与 BNB Chain 官方无关。</p>'),
 ]
 PAGES = ("try", "board", "explorer", "docs", "terms", "token")
@@ -129,6 +133,14 @@ def render(src, lang):
                        mark=MARK, try_current=' aria-current="page"' if meta.get("nav") == "try" else "",
                        lang_attr="en" if lang == "en" else "zh-CN", og_locale="en_US" if lang == "en" else "zh_CN",
                        en_path=en_path, zh_path=zh_path, lang_switch=switch)
+    zh = lang == "zh"
+    foot = f"X（推特）@{X_HANDLE}" if zh else f"@{X_HANDLE} on X"
+    for mark, linked, plain in [
+        ("%X_HEAD%", f'<a class="site-source" href="{X_URL}">@{X_HANDLE}</a>\n', ""),
+        ("%X_FOOT%", f'<li><a href="{X_URL}">{foot}</a></li>', ""),
+        ("%X_LINK%", f'<a href="{X_URL}">@{X_HANDLE}</a>', "我们的 X 账号" if zh else "our X account"),
+    ]:
+        out = out.replace(mark, linked if X_HANDLE else plain)
     if lang == "zh":
         # keep visitors in Chinese: internal page links (not /api, /cli, …) point into /zh/
         out = ZH_LINK.sub('href="/zh/', out).replace('href="/zh/"', 'href="/zh/"')
